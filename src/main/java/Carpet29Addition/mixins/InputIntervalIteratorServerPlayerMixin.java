@@ -139,10 +139,7 @@ public abstract class InputIntervalIteratorServerPlayerMixin implements InputInt
     }
     //假人名字前缀，名字为空时不打 "[null]"
     @Unique
-    private String namePrefix()
-    {
-        return fakePlayerName == null ? "" : "[假人 " + fakePlayerName + " ] ";
-    }
+    private String namePrefix() {return fakePlayerName == null ? "" : "[假人 " + fakePlayerName + " ] ";}
     //broadcast=true 走 Messenger.m（发给接收者并广播给管理员），false 只发给接收者本人
     @Unique
     private void send(CommandSourceStack viewer, boolean broadcast, Object... fields)
