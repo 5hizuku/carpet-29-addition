@@ -134,4 +134,8 @@ public class RegistrationRules
     @Rule(categories = {"29", BUGFIX})
     public static boolean dispenserFlintAndSteelFailKeepDurability = true; // 默认开启
     //?}
+
+    //荧石粉点亮告示牌
+    @Rule(categories = {"29", FEATURE})
+    public static boolean glowstoneLightUpSigns = false; // 默认关闭
 }

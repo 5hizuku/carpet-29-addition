@@ -6,10 +6,9 @@
   "mixins": [
     "axeRemoveWaxFromSignMixin",
     "BotGameModeMixin",
-    //? if >=26.2 <26.4{
     "DispenserFlintAndSteelFailKeepDurabilityMixin",
-    //?}
     "GamemodeCommandSyncMixin",
+    "GlowstoneLightUpSignsMixin",
     "HarmlessPillagersMixin",
     "HopperCounterCalculateBoxLoaderMixin",
     "HopperCounterParseBoxTypeMixin",
