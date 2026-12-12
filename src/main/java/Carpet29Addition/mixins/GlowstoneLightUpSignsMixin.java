@@ -58,15 +58,14 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
             if(this.canApplyToSign(sign.getText(slot), itemStack, player) && this.tryApplyToSign(serverLevel, sign, slot, itemStack, player))
             {
               //sign.updateText(text -> text.withGlowingText(true), slot);
-                // 上面这句在重写的tryApplyToSign里已经执行了，所以不用再加
+                // 上面这句让告示牌发光的语句在重写的tryApplyToSign里已经执行了，所以不用再加
                 // 不过再写一次也不会导致荧石多次消耗，只是一次右键变成发光状态两次
                 sign.executeClickCommandsIfPresent(serverLevel, player, pos, slot);
             //?}else{
-                /*boolean isFrontText = sign.isFacingFrontText(player);
-                if (this.canApplyToSign(sign.getText(isFrontText), itemStack, player) && this.tryApplyToSign(serverLevel, sign, isFrontText, itemStack, player))
-                {
-                    sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
-
+            /*boolean isFrontText = sign.isFacingFrontText(player);
+            if (this.canApplyToSign(sign.getText(isFrontText), itemStack, player) && this.tryApplyToSign(serverLevel, sign, isFrontText, itemStack, player))
+            {
+                sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
             *///?}
                 player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
                 serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, sign.getBlockPos(), GameEvent.Context.of(player, sign.getBlockState()));
