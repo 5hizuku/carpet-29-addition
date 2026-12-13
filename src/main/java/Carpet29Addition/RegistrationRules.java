@@ -138,4 +138,8 @@ public class RegistrationRules
     //荧石粉点亮告示牌
     @Rule(categories = {"29", FEATURE})
     public static boolean glowstoneLightUpSigns = false; // 默认关闭
+
+    //可拆解冰块
+    @Rule(categories = {"29", FEATURE})
+    public static boolean iceBreakdown = false; // 默认关闭
 }
