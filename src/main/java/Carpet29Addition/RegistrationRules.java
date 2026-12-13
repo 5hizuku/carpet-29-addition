@@ -183,14 +183,14 @@ public class RegistrationRules
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
-    public static boolean iceBreakdown = false; // 默关闭
+    public static boolean iceBreakdown = false;
 
     //有用的树脂团
     @Rule(
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
-    public static boolean usefulResinClump = false; // 默认关闭
+    public static boolean usefulResinClump = false;
     //? if>=26.4{
     /*//冰锥合成冰块
     @Rule(
@@ -206,4 +206,8 @@ public class RegistrationRules
          )
     public static boolean iciclesCraftIntoIceCrystal = false;
     *///?}
+
+    //禁用首领僵尸
+    @Rule(categories = {"29", FEATURE})
+    public static boolean disableLeaderZombie = false;
 }

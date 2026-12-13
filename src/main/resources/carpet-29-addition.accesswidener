@@ -4,4 +4,5 @@ accessible method net/minecraft/world/level/block/SignBlock otherPlayerIsEditing
 //? if >=26.2 <26.4{
 accessible method net/minecraft/core/dispenser/FlintAndSteelDispenseItemBehavior tryIgniteExplosiveEntities (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z
 //?}
-
+accessible method net/minecraft/world/entity/monster/zombie/Zombie handleAttributes (FLnet/minecraft/world/entity/EntitySpawnReason;)V
+accessible field net/minecraft/world/entity/monster/zombie/Zombie LEADER_ZOMBIE_BONUS_ID Lnet/minecraft/resources/Identifier;

@@ -6,9 +6,8 @@
   "mixins": [
     "AxeRemoveWaxFromSignMixin",
     "BotGameModeMixin",
-    //? if >=26.2 <26.4{
+    "DisableLeaderZombieMixin",
     "DispenserFlintAndSteelFailKeepDurabilityMixin",
-    //?}
     "GamemodeCommandSyncMixin",
     "GlowstoneLightUpSignsMixin",
     "HarmlessPillagersMixin",
