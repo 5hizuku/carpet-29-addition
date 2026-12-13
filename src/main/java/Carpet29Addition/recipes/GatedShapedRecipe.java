@@ -98,9 +98,9 @@ public class GatedShapedRecipe extends NormalCraftingRecipe
 
     private boolean gateOpen()
     {
-        //想让有序配方归别的规则管，这里加 if 就行
         //? if>=26.4{
-        /*if("usefulIcicle".equals(gate)) return RegistrationRules.usefulIcicle;
+        /*if("iciclesCraftIntoIce".equals(gate)) return RegistrationRules.iciclesCraftIntoIce;
+        if("iciclesCraftIntoIceCrystal".equals(gate)) return RegistrationRules.iciclesCraftIntoIceCrystal;
         *///?}
         return true;
     }

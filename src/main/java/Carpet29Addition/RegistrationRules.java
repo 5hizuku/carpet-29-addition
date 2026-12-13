@@ -7,6 +7,8 @@ import carpet.api.settings.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 
+import java.util.Objects;
+
 import static carpet.api.settings.RuleCategory.*;
 
 public class RegistrationRules
@@ -40,8 +42,7 @@ public class RegistrationRules
                 if (!newValue.equals(rule.value()))
                 {
                     CommandSourceStack commandSourceStack = server.createCommandSourceStack();
-                    assert commandSourceStack != null;//不加这句26.4会提示commandSourceStack可能为null
-                    server.getCommands().performPrefixedCommand(commandSourceStack, "reload");
+                    server.getCommands().performPrefixedCommand(Objects.requireNonNull(commandSourceStack), "reload");
                 }
             }
             return newValue;//原样返回 = 接受这个新值
@@ -172,7 +173,7 @@ public class RegistrationRules
     public static boolean glowstoneLightUpSigns = false;
 
     /*
-     * 要新建开关自定义配方的规则，除了完善规则和翻译键之外还需要
+     * 要新建开关自定义配方的规则，除了完善规则、翻译键还有自定义的合成配方之外还需要
      * 1.先判断配方是否有序，然后往往GatedShapedRecipe类或者GatedShapelessRecipe类里的gateOpen方法里加入
      * if ("规则名".equals(gate)) return RegistrationRules.规则名;
      * 2.给规则加上validators = {ReloadRecipeOnChange.class}
@@ -196,6 +197,13 @@ public class RegistrationRules
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
-    public static boolean usefulIcicle = false;
+    public static boolean iciclesCraftIntoIce = false;
+
+    //冰锥合成冰晶
+    @Rule(
+            categories = {"29", FEATURE},
+            validators = {ReloadRecipeOnChange.class}
+         )
+    public static boolean iciclesCraftIntoIceCrystal = false;
     *///?}
 }

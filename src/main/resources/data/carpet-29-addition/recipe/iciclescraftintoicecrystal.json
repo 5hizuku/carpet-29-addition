@@ -1,0 +1,8 @@
+{
+  "type":"carpet-29-addition:gated_shaped",
+  "gate":"iciclesCraftIntoIceCrystal",
+  "category":"misc",
+  "pattern": ["AA"],
+  "key":{"A":"minecraft:icicle"},
+  "result":{"id":"minecraft:ice_crystal","count":1}
+}
