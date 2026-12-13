@@ -21,13 +21,13 @@ import static net.minecraft.core.dispenser.FlintAndSteelDispenseItemBehavior.try
 //我替Mojang修bug😋
 @Mixin(FlintAndSteelDispenseItemBehavior.class)
 public class DispenserFlintAndSteelFailKeepDurabilityMixin extends OptionalDispenseItemBehavior
-{                              //这里不能在if (this.isSuccess()) 的判断前面注入，因为前面已经执行了点燃，这里只是判断是否点燃
+{                              //这里不能在if(this.isSuccess())的判断前面注入，因为前面已经执行了点燃，这里只是判断是否点燃
                                //想要阻止不可点燃的方块被发射器用打火石点人不消耗耐久得在执行点燃前把整个方法return
                                //也就是cir.setReturnValue(dispensed);
     @Inject(method = "execute", at = @At("HEAD"), cancellable = true)
     private void keepDurability(BlockSource source, ItemStack dispensed, CallbackInfoReturnable<ItemStack> cir)
     {
-        if (!dispenserFlintAndSteelFailKeepDurability) return;
+        if(!dispenserFlintAndSteelFailKeepDurability) return;
         ServerLevel level = source.level();
         Direction facing = source.state().getValue(DispenserBlock.FACING);
         BlockPos targetPos = source.pos().relative(facing);

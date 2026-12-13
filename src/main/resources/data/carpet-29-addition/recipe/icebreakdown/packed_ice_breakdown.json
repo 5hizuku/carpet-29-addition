@@ -1,11 +1,7 @@
 {
-  "type": "carpet-29-addition:gated_shapeless",
-  "gate": "iceBreakdown",
-  "category": "building",
-  "ingredients": ["minecraft:packed_ice"],
-  "result":
-  {
-    "id": "minecraft:ice",
-    "count": 9
-  }
+  "type":"carpet-29-addition:gated_shapeless",
+  "gate":"iceBreakdown",
+  "category":"building",
+  "ingredients":["minecraft:packed_ice"],
+  "result":{"id":"minecraft:ice","count":9}
 }
