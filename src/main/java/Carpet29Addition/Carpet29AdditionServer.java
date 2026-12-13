@@ -8,7 +8,6 @@ import Carpet29Addition.utils.Carpet29AdditionTranslation;
 
 import carpet.CarpetExtension;
 import carpet.CarpetServer;
-import carpet.api.settings.SettingsManager;
 import carpet.script.CarpetScriptServer;
 import carpet.script.Module;
 
@@ -106,39 +105,8 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
             if(server == null) return;//服务器还没起来
             for(ServerPlayer player : server.getPlayerList().getPlayers())
                 server.getCommands().sendCommands(player);//重新按requires计算并下发指令树
-            //配方开关规则变化时，自动重载数据包并重新同步客户端配方书
-            if (changedRule.name().equals("iceBreakdown"))
-            {
-                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "reload");
-            }
         });
-
-        /*
-        CarpetServer.settingsManager.registerRuleObserver
-        (
-         (source, changedRule, userInput) ->
-          {
-            if (source == null)
-            {
-                return;
-            }
-
-            if (changedRule.categories().contains("29"))
-            {
-                Messenger.m(source, "gi 29 规则已变更: " + changedRule.name() + " = " + userInput);
-            }
-            else
-            {
-                Messenger.print_server_message
-                        (source.getServer(), source.getTextName() + " 修改了 Carpet 规则 " + changedRule.name());
-            }
-          }
-        );
-        */
     }
-
-    @Override
-    public SettingsManager extensionSettingsManager() {return CarpetServer.settingsManager;}
 
     @Override
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext)//注册命令调用
