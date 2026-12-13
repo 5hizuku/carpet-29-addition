@@ -23,7 +23,7 @@ import static Carpet29Addition.RegistrationRules.axeRemoveWaxFromSign;
 import static Carpet29Addition.RegistrationRules.axeRemoveWaxFromSignConsumesDurability;
 
 @Mixin(SignBlock.class)
-public class axeRemoveWaxFromSignMixin
+public class AxeRemoveWaxFromSignMixin
 {
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
     public void useItemOn
