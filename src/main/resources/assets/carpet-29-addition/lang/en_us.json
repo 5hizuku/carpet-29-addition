@@ -93,9 +93,12 @@
   "carpet.rule.usefulResinClump.name": "Useful Resin Clump",
   "carpet.rule.usefulResinClump.desc": "1 resin and 1 slime ball can be crafted into 2 slime balls",
   //Icicles craft into ice
-  "carpet.rule.usefulIcicle.name": "Icicles Craft Into Ice",
-  "carpet.rule.usefulIcicle.desc": "4 icicles can be crafted into 1 ice",
-  "carpet.rule.usefulIcicle.extra.0": "Same logic as pointed dripstone",
+  "carpet.rule.iciclesCraftIntoIce.name": "Icicles Craft Into Ice",
+  "carpet.rule.iciclesCraftIntoIce.desc": "4 icicles can be crafted into 1 ice",
+  "carpet.rule.iciclesCraftIntoIce.extra.0": "Same logic as pointed dripstone",
+  //Icicles craft into ice crystal
+  "carpet.rule.iciclesCraftIntoIceCrystal.name": "Icicles Craft Into Ice Crystal",
+  "carpet.rule.iciclesCraftIntoIceCrystal.desc": "2 icicles can be crafted into 1 ice crystal",
 //Commands
   // /explainPermissionLevel
   "Carpet29Addition.command.ExplainPermissionLevel.success": "§l=============================================§r\nPermission level\n§7§l·§r§aLevel 0§r: Normal player, no cheat permissions, restricted by spawn protection, no cheat permissions, can only use basic information commands such as /tell and /me\n§7§l·§r§bLevel 1§r: Moderator, not restricted by spawn protection, otherwise the same as a normal player\n§7§l·§r§eLevel 2§r: Game master, not restricted by worldspawnpoiont protection, allowed to use cheat commands such as /tp and /give\n§7§l·§r§6Level 3§r: Server admin, allowed to use multiplayer management commands such as /kick and /ban\n§7§l·§r§cLevel 4§r: Server owner, allowed to use all commands, such as /stop and /save-all\n§l=============================================§r",
@@ -104,11 +107,5 @@
   "Carpet29Addition.mixins.HopperCounterCalculateBoxLoaderMixin.box_loader_rate_colon": ":",
   // /Coral Convert
   "Carpet29Addition.helpers.CoralConvert.translatable.tp": "Tp",
-  "Carpet29Addition.helpers.CoralConvert.translatable.look": "Look at",
-//mixin
-  //NC update detector
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.update": "has been updated",
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.time": "time(s)",
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.total": "for a total of",
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.cycle": "interval"
+  "Carpet29Addition.helpers.CoralConvert.translatable.look": "Look at"
 }

@@ -93,9 +93,12 @@
   "carpet.rule.usefulResinClump.name": "有用的树脂团",
   "carpet.rule.usefulResinClump.desc": "1个树脂和1个粘液球合成两个粘液球",
   //冰锥合成冰块
-  "carpet.rule.usefulIcicle.name": "冰锥合成冰块",
-  "carpet.rule.usefulIcicle.desc": "4个冰锥可以合成1个冰块",
-  "carpet.rule.usefulIcicle.extra.0": "跟滴水石锥逻辑一样",
+  "carpet.rule.iciclesCraftIntoIce.name": "冰锥合成冰块",
+  "carpet.rule.iciclesCraftIntoIce.desc": "4个冰锥可以合成1个冰块",
+  "carpet.rule.iciclesCraftIntoIce.extra.0": "跟滴水石锥逻辑一样",
+  //冰锥合成冰晶
+  "carpet.rule.iciclesCraftIntoIceCrystal.name": "冰锥合成冰晶",
+  "carpet.rule.iciclesCraftIntoIceCrystal.desc": "2个冰锥可以合成1个冰晶",
   //命令
   // /explainPermissionLevel
   "Carpet29Addition.command.ExplainPermissionLevel.success": "§l=============================================§r\n权限等级\n§7§l·§r§a等级0§r：普通玩家，无作弊权限，受出生点保护限制，无作弊权限，只能用/tell、/me等基础信息类命令\n§7§l·§r§b等级1§r：主持人，不受世界出生点保护的限制，其余与普通玩家无异\n§7§l·§r§e等级2§r：游戏管理员，不受世界出生点保护的限制，允许使用/tp、/give等作弊命令\n§7§l·§r§6等级3§r：服务器管理员，允许使用/kick、/ban等多人游戏管理相关命令\n§7§l·§r§c等级4§r：服主，允许使用所有命令，如/stop、/save-all\n§l=============================================§r",
@@ -104,11 +107,5 @@
   "Carpet29Addition.mixins.HopperCounterCalculateBoxLoaderMixin.box_loader_rate_colon": "：",
 //珊瑚转换
   "Carpet29Addition.helpers.CoralConvert.translatable.tp": "传送至坐标",
-  "Carpet29Addition.helpers.CoralConvert.translatable.look": "看向坐标",
-//mixin
-  //方块更新检测器
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.update": "更新了",
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.time": "次",
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.total": "总共",
-  "Carpet29Addition.mixin.BlockUpdateDetectorMixin.message.cycle": "周期"
+  "Carpet29Addition.helpers.CoralConvert.translatable.look": "看向坐标"
 }

@@ -7,6 +7,8 @@ import carpet.api.settings.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 
+import java.util.Objects;
+
 import static carpet.api.settings.RuleCategory.*;
 
 public class RegistrationRules
@@ -40,8 +42,7 @@ public class RegistrationRules
                 if (!newValue.equals(rule.value()))
                 {
                     CommandSourceStack commandSourceStack = server.createCommandSourceStack();
-                    assert commandSourceStack != null;//不加这句26.4会提示commandSourceStack可能为null
-                    server.getCommands().performPrefixedCommand(commandSourceStack, "reload");
+                    server.getCommands().performPrefixedCommand(Objects.requireNonNull(commandSourceStack), "reload");
                 }
             }
             return newValue;//原样返回 = 接受这个新值
@@ -196,6 +197,13 @@ public class RegistrationRules
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
-    public static boolean usefulIcicle = false;
+    public static boolean iciclesCraftIntoIce = false;
+
+    //冰锥合成冰晶
+    @Rule(
+            categories = {"29", FEATURE},
+            validators = {ReloadRecipeOnChange.class}
+         )
+    public static boolean iciclesCraftIntoIceCrystal = false;
     *///?}
 }
