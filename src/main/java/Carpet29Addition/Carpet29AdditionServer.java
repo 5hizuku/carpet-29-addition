@@ -1,5 +1,6 @@
 package Carpet29Addition;
 
+import Carpet29Addition.recipes.ModRecipes;
 import Carpet29Addition.utils.LoggerLoader;
 import Carpet29Addition.network.NetworkLoader;
 import Carpet29Addition.utils.CommandLoader;
@@ -36,7 +37,7 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
 {
     //scarpet脚本和库文件的路径
     private static final String SCRIPT_DIR = "assets/carpet-29-addition/scarpet/";
-    // 扫描所有需要加载的scarpet脚本文件和库文件
+    //扫描所有需要加载的scarpet脚本文件和库文件
     private static List<Module> scanModules()
     {
         List<Module> modules = new ArrayList<>();
@@ -64,16 +65,16 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
     @Override
     public void onInitialize()//初始化时调用
     {
-        CarpetServer.manageExtension(this);// 把自己注册进 CarpetServer.extensions
-
-        // 注册列表中的脚本：.sc 注册为规则脚本，.scl 注册为内置库文件
+        CarpetServer.manageExtension(this);//把自己注册进CarpetServer.extensions
+        // 注册列表中的脚本：.sc注册为规则脚本，.scl注册为内置库文件
+        ModRecipes.register();//注册自定义配方（有序+无序）
         MODULES.forEach
                 (module ->
                 {
                     if (module.library())
                     {
                         CarpetScriptServer.registerBuiltInApp(module);//库文件
-                        }
+                    }
                     else
                     {
                         CarpetScriptServer.registerSettingsApp(module);//脚本文件
@@ -81,8 +82,8 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
                 }
                 );
 
-        //自动扫描并注册所有网络包（Carpet29Addition.network 包及其子包下实现了 NetworkRegistrar 的类）
-        //ModInitializer 在客户端和服务端都会跑，所以 payload 类型和服务端接收器在两端、
+        //自动扫描并注册所有网络包（Carpet29Addition.network包及其子包下实现了NetworkRegistrar的类）
+        //ModInitializer在客户端和服务端都会跑，所以 payload 类型和服务端接收器在两端、
         //包括单人世界的内置服务端上都能注册上，以后加网络包不用再改这里
         NetworkLoader.registerAll();
     }
@@ -92,10 +93,10 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
         CarpetServer.settingsManager.parseSettingsClass(RegistrationRules.class);//解析registeringRules.class中的所有规则，要添加规则就到这个类中添加
 
         /*
-        指令的 .requires() 只在"下发指令树"那一刻求值：玩家登录时服务端按 requires 过滤后把指令树打包发给客户端，
+        指令的.requires()只在"下发指令树"那一刻求值：玩家登录时服务端按requires过滤后把指令树打包发给客户端，
         客户端据此判断某条指令是否存在（补全、红色"未知指令"、可点击指令的校验都靠它）。
         运行时改规则只改静态字段，不会重新下发指令树，于是刚打开的规则对应的指令在客户端里仍然不存在，
-        必须重进世界（= 重新登录）才恢复。这里在规则变更后立刻给在线玩家重新下发一次指令树，
+        必须重进世界（=重新登录）才恢复。这里在规则变更后立刻给在线玩家重新下发一次指令树，
         让 /inputIntervalIterator、/hopperCounterCalculateBoxLoader、/NCUpdateDetectorClear 这类由规则控制的指令即时生效。
         */
         CarpetServer.settingsManager.registerRuleObserver((source, changedRule, userInput) ->
@@ -104,7 +105,12 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
             MinecraftServer server = CarpetServer.minecraft_server;
             if(server == null) return;//服务器还没起来
             for(ServerPlayer player : server.getPlayerList().getPlayers())
-                server.getCommands().sendCommands(player);//重新按 requires 计算并下发指令树
+                server.getCommands().sendCommands(player);//重新按requires计算并下发指令树
+            //配方开关规则变化时，自动重载数据包并重新同步客户端配方书
+            if (changedRule.name().equals("iceBreakdown"))
+            {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "reload");
+            }
         });
 
         /*
@@ -132,10 +138,7 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
     }
 
     @Override
-    public SettingsManager extensionSettingsManager()
-    {
-        return CarpetServer.settingsManager;
-    }
+    public SettingsManager extensionSettingsManager() {return CarpetServer.settingsManager;}
 
     @Override
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext)//注册命令调用
