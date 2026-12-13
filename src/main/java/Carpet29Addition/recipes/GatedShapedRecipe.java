@@ -102,16 +102,10 @@ public class GatedShapedRecipe extends NormalCraftingRecipe
     }
 
     @Override
-    public @NonNull ItemStack assemble(@NonNull CraftingInput input)
-    {
-        return result.create();
-    }
+    public @NonNull ItemStack assemble(@NonNull CraftingInput input) {return result.create();}
 
     @Override
-    public @NonNull RecipeSerializer<GatedShapedRecipe> getSerializer()
-    {
-        return SERIALIZER;
-    }
+    public @NonNull RecipeSerializer<GatedShapedRecipe> getSerializer() {return SERIALIZER;}
 
     //图案摆放信息：pattern.ingredients()返回List<Optional<Ingredient>>，
     //图案里空格的位置正好是Optional.empty()，直接丢给createFromOptionals
