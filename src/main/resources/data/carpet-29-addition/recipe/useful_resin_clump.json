@@ -1,0 +1,7 @@
+{
+  "type":"carpet-29-addition:gated_shapeless",
+  "gate":"usefulResinClump",
+  "category":"misc",
+  "ingredients":["minecraft:resin_clump","minecraft:slime_ball"],
+  "result":{"id":"minecraft:slime_ball","count":2}
+}

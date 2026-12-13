@@ -1,0 +1,12 @@
+{
+  "type":"carpet-29-addition:gated_shaped",
+  "group":"usefulicicle",
+  "category":"building",
+  "pattern":
+  [
+    "##",
+    "##"
+  ],
+  "key":{"#":"minecraft:icicle"},
+  "result":{"id":"minecraft:ice","count":1}
+}
