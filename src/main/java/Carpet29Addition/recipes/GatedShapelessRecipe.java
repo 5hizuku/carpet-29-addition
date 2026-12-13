@@ -118,8 +118,10 @@ public class GatedShapelessRecipe extends NormalCraftingRecipe
     //把 JSON 里的规则名翻译成 RegistrationRules 的静态字段值，以后加配方就加一行
     private boolean gateOpen()
     {
-        if ("iceBreakdown".equals(gate)) return RegistrationRules.iceBreakdown;
-        return true;   //不认识的 gate 当普通配方放行
+        //想让无序配方归别的规则管，这里加 if 就行
+        if("usefulResinClump".equals(gate))return RegistrationRules.usefulResinClump;
+        if("iceBreakdown".equals(gate))return RegistrationRules.iceBreakdown;
+        return true;
     }
 
     //无序合成匹配：格子里的物品和配方材料两两配对（这部分 26.x 没变，你写的是对的）

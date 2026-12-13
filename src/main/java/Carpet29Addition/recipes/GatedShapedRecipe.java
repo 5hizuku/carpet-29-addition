@@ -1,5 +1,5 @@
 package Carpet29Addition.recipes;
-
+//这个import要留着别删
 import Carpet29Addition.RegistrationRules;
 
 import com.mojang.serialization.Codec;
@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.Level;
+
 import org.jspecify.annotations.NonNull;
 
 //一条"被规则把门的有序合成表"：材料必须按 pattern 的图案摆放（支持平移）
@@ -97,8 +98,11 @@ public class GatedShapedRecipe extends NormalCraftingRecipe
 
     private boolean gateOpen()
     {
-        if ("iceBreakdown".equals(gate)) return RegistrationRules.iceBreakdown;
-        return true;   //想让有序配方归别的规则管，这里加 if 就行
+        //想让有序配方归别的规则管，这里加 if 就行
+        //? if>=26.4{
+        /*if("usefulIcicle".equals(gate)) return RegistrationRules.usefulIcicle;
+        *///?}
+        return true;
     }
 
     @Override
