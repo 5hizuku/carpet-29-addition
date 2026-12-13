@@ -145,6 +145,17 @@ tasks.named('processResources').configure {
         if (aw.exists()) aw.text = processConditionalComments(aw, mcVer)
         def mj = file("${buildDir}/resources/main/carpet-29-addition.mixins.json")
         if (mj.exists()) mj.text = processConditionalComments(mj, mcVer)
+
+        // data 下所有 JSON（配方等）的 //? 条件注释：stonecutter 只处理 .java，这里补上
+        // 条件不成立时整块被跳过 -> 结果为空 -> 必须删掉文件（空 JSON 同样会让数据包加载失败）
+        fileTree("${buildDir}/resources/main/data") { include "**/*.json" }.each { File f ->
+            if (f.text.contains("//?"))
+            {
+                def out = processConditionalComments(f, mcVer)
+                if (out.trim().isEmpty()) f.delete()
+                else f.text = out
+            }
+        }
     }
 }
 

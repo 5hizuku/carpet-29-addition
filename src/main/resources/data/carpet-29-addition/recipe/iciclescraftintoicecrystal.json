@@ -1,3 +1,4 @@
+//? if >=26.4
 {
   "type":"carpet-29-addition:gated_shaped",
   "gate":"iciclesCraftIntoIceCrystal",
@@ -6,3 +7,4 @@
   "key":{"A":"minecraft:icicle"},
   "result":{"id":"minecraft:ice_crystal","count":1}
 }
+//?}
