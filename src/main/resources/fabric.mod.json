@@ -1,42 +1,40 @@
 {
-  "schemaVersion": 1,
-  "id": "carpet-29-addition",
-  "version": "${version}",
-  "name": "Carpet 29 Addition",
-  "description": "我是29，这是我的妙妙工具",
-  "authors": ["Cupperum29"],
+  "schemaVersion":1,
+  "id":"carpet-29-addition",
+  "version":"${version}",
+  "name":"Carpet 29 Addition",
+  "description":"添加了一些实用的工具和略微作弊的特性:)",
+  "authors":["Cupperum29"],
   "contact":
   {
-    "homepage": "https://space.bilibili.com/86969415",
-    "sources": "https://github.com/Cupperum29/carpet-29-addition",
-    "issues": "https://github.com/Cupperum29/carpet-29-addition/issues"
+    "homepage":"https://space.bilibili.com/86969415",
+    "sources":"https://github.com/Cupperum29/carpet-29-addition",
+    "issues":"https://github.com/Cupperum29/carpet-29-addition/issues"
   },
-  "license": "MIT",
-  "icon": "assets/carpet-29-addition/icon.png",
-  "environment": "*",
+  "license":"MIT",
+  "icon":"assets/carpet-29-addition/icon.png",
+  "environment":"*",
   "entrypoints":
   {
-    "client": ["Carpet29Addition.client.Carpet29AdditionClient"],
-    "main": ["Carpet29Addition.Carpet29AdditionServer"]
+    "client":["Carpet29Addition.client.Carpet29AdditionClient"],
+    "main":["Carpet29Addition.Carpet29AdditionServer"]
   },
   "mixins":
-  ["carpet-29-addition.mixins.json",
+  [
+    "carpet-29-addition.mixins.json",
     {
-    "config": "carpet-29-addition.client.mixins.json",
-    "environment": "client"
+      "config":"carpet-29-addition.client.mixins.json",
+      "environment":"client"
     }
   ],
   "depends":
   {
-    "fabricloader": "*",
-    "fabric-api": "*",
-    "carpet": "*",
-    "minecraft": "${minecraft_version}"
+    "fabricloader":"*",
+    "fabric-api":"*",
+    "carpet":"*",
+    "minecraft":"${minecraft_version}"
   },
-  "accessWidener": "carpet-29-addition.accesswidener",
-  "accessWidenerVersion": "v1 official",
-  "suggests":
-  {
-    "litematica": "*"
-  }
+  "accessWidener":"carpet-29-addition.accesswidener",
+  "accessWidenerVersion":"v1 official",
+  "suggests":{"litematica":"*"}
 }
