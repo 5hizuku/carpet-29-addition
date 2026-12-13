@@ -1,7 +1,11 @@
 package Carpet29Addition;
 
 
+import carpet.CarpetServer;
 import carpet.api.settings.*;
+
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 
 import static carpet.api.settings.RuleCategory.*;
 
@@ -15,6 +19,34 @@ public class RegistrationRules
     //规则设置，记得为每个规则添加.name、.desc、.extra.x（可选）翻译键
     //没有name和desc会报错no language key provided！！
     //extra. 后面的数字区别行，虽然支持换行符\n，但是这样看着清爽些（不过我还是用了换行符）
+
+
+        // ... 现有的分类常量和规则 ...
+
+        //规则值变化后自动执行 /reload 的通用校验器
+        //挂到哪条规则的 @Rule(validators = ...) 上，哪条规则变化就触发（原样放行，不做值校验）
+    private static class ReloadRecipeOnChange extends Validator<Boolean>
+    {
+        @Override
+        public Boolean validate(CommandSourceStack source, CarpetRule<Boolean> rule, Boolean newValue, String userInput)
+        {
+            MinecraftServer server = CarpetServer.minecraft_server;
+            //1. server为 null：启动阶段从carpet.conf读规则值，服务器还没启动
+            //2. !isRunning()：服务器还在初始化，此时reload会出问题
+            //3. source为 ull：静默加载配置，不是玩家或命令触发的改动
+            if (server != null && server.isRunning() && source != null)
+            {
+                //这里得到的值是更改前的值，所以要取反表示修改后的值
+                if (!newValue.equals(rule.value()))
+                {
+                    CommandSourceStack commandSourceStack = server.createCommandSourceStack();
+                    assert commandSourceStack != null;//不加这句26.4会提示commandSourceStack可能为null
+                    server.getCommands().performPrefixedCommand(commandSourceStack, "reload");
+                }
+            }
+            return newValue;//原样返回 = 接受这个新值
+        }
+    }
 
     //金锭效率计算器
     @Rule(
@@ -42,68 +74,68 @@ public class RegistrationRules
             categories = {"29", STORAGE_TECH, CALCULATOR, SCARPET},
             appSource = "box_loader_amount_calculator"
          )
-    public static boolean boxLoaderAmountCalculator = true; // 默认开启
+    public static boolean boxLoaderAmountCalculator = true;
 
     //漏斗计数器计算打包机数量
     @Rule(categories = {"29", STORAGE_TECH, CREATIVE, FEATURE})
-    public static boolean hopperCounterCalculateBoxLoader = false; // 默认关闭
+    public static boolean hopperCounterCalculateBoxLoader = false;
 
     //铲子右键土径变成泥土
     @Rule(categories = {"29", SURVIVAL, FEATURE})
-    public static boolean shovelRightClickToDirt = false; // 默认关闭
+    public static boolean shovelRightClickToDirt = false;
 
     //右键切换珊瑚类死活
     @Rule(categories = {"29", CREATIVE, FEATURE})
-    public static boolean switchBetweenLiveAndDeadCorals = false; // 默认关闭
+    public static boolean switchBetweenLiveAndDeadCorals = false;
 
     //右键切换珊瑚类死活报警器
     @Rule(categories = {"29", CREATIVE, FEATURE})
-    public static boolean switchBetweenLiveAndDeadCoralsAlarm = true; // 默认关闭
+    public static boolean switchBetweenLiveAndDeadCoralsAlarm = true;
 
     //输入间隔遍历器
     @Rule(categories = {"29", CREATIVE, FEATURE, STORAGE_TECH})
-    public static boolean inputIntervalIterator = false; // 默认关闭
+    public static boolean inputIntervalIterator = false;
 
     //雪傀儡免疫融化
     @Rule(categories = {"29", FEATURE})
-    public static boolean snowGolemImmuneMelting = false; // 默认关闭
+    public static boolean snowGolemImmuneMelting = false;
 
     //容器容量计算器
     @Rule(categories = {"29", STORAGE_TECH, CALCULATOR})
-    public static boolean containerCapacityCalculator = true; // 默认开启
+    public static boolean containerCapacityCalculator = true;
 
     //TNT不会被其他TNT引燃
     @Rule(categories = {"29", FEATURE})
-    public static boolean tntImmuneToOtherTntIgnition = false; // 默认关闭
+    public static boolean tntImmuneToOtherTntIgnition = false;
 
     //幻翼忽略玩家
     @Rule(categories = {"29", FEATURE})
-    public static boolean phantomIgnorePlayer = false; // 默认关闭
+    public static boolean phantomIgnorePlayer = false;
 
     //漏斗计数器统计潜影盒类型
     @Rule(categories = {"29", FEATURE, STORAGE_TECH})
-    public static boolean hopperCounterParseBoxType = false; // 默认关闭
+    public static boolean hopperCounterParseBoxType = false;
 
     //安全的TNT硫方怪
     //? if >=26.2{
     @Rule(categories = {"29", FEATURE})
-    public static boolean safeTntSulfurCube = false; // 默认关闭
+    public static boolean safeTntSulfurCube = false;
     //?}
     //诸葛连弩
     @Rule(categories = {"29", FEATURE})
-    public static boolean ZhugeCrossbow = false; // 默认关闭
+    public static boolean ZhugeCrossbow = false;
 
     //宝库无冷却
     @Rule(categories = {"29", FEATURE})
-    public static boolean vaultNoCooldown = false; // 默认关闭
+    public static boolean vaultNoCooldown = false;
 
     //开启宝库不消耗钥匙
     @Rule(categories = {"29", FEATURE})
-    public static boolean noTrialKeyConsumption = false; // 默认关闭
+    public static boolean noTrialKeyConsumption = false;
 
     //无害的掠夺者
     @Rule(categories = {"29", FEATURE})
-    public static boolean harmlessPillagers = false; // 默认关闭
+    public static boolean harmlessPillagers = false;
 
     //假人默认游戏模式
     @Rule(
@@ -111,35 +143,59 @@ public class RegistrationRules
             options ={"false","survival","creative","adventure","spectator"}
             //默认严格模式，strict = false时才是建议项
          )
-    public static String botGameMode = "false"; // 默认关闭
+    public static String botGameMode = "false";
 
     //大宗物品计数器
     @Rule(categories = {"29", STORAGE_TECH})
-    public static boolean bulkItemCounter = true; // 默认开启
+    public static boolean bulkItemCounter = true;
 
     //漏斗速测速器
     @Rule(categories = {"29", STORAGE_TECH, CALCULATOR})
-    public static boolean hopperSpeedSpeedometer = true; // 默认开启
+    public static boolean hopperSpeedSpeedometer = true;
 
     //斧头告示牌去蜡
     @Rule(categories = {"29", FEATURE})
-    public static boolean axeRemoveWaxFromSign = false; // 默认关闭
+    public static boolean axeRemoveWaxFromSign = false;
 
     //斧头告示牌去蜡消耗耐久
     @Rule(categories = {"29", FEATURE})
-    public static boolean axeRemoveWaxFromSignConsumesDurability = true; // 默认开启
+    public static boolean axeRemoveWaxFromSignConsumesDurability = true;
 
     //发射器使用打火石失败不消耗耐久
     //? if >=26.2 <26.4{
     @Rule(categories = {"29", BUGFIX})
-    public static boolean dispenserFlintAndSteelFailKeepDurability = true; // 默认开启
+    public static boolean dispenserFlintAndSteelFailKeepDurability = true;
     //?}
 
     //荧石粉点亮告示牌
     @Rule(categories = {"29", FEATURE})
-    public static boolean glowstoneLightUpSigns = false; // 默认关闭
+    public static boolean glowstoneLightUpSigns = false;
 
+    /*
+     * 要新建开关自定义配方的规则，除了完善规则和翻译键之外还需要
+     * 1.先判断配方是否有序，然后往往GatedShapedRecipe类或者GatedShapelessRecipe类里的gateOpen方法里加入
+     * if ("规则名".equals(gate)) return RegistrationRules.规则名;
+     * 2.给规则加上validators = {ReloadRecipeOnChange.class}
+     */
     //可拆解冰块
-    @Rule(categories = {"29", FEATURE})
-    public static boolean iceBreakdown = false; // 默认关闭
+    @Rule(
+            categories = {"29", FEATURE},
+            validators = {ReloadRecipeOnChange.class}
+         )
+    public static boolean iceBreakdown = false; // 默关闭
+
+    //有用的树脂团
+    @Rule(
+            categories = {"29", FEATURE},
+            validators = {ReloadRecipeOnChange.class}
+         )
+    public static boolean usefulResinClump = false; // 默认关闭
+    //? if>=26.4{
+    /*//冰锥合成冰块
+    @Rule(
+            categories = {"29", FEATURE},
+            validators = {ReloadRecipeOnChange.class}
+         )
+    public static boolean usefulIcicle = false;
+    *///?}
 }
