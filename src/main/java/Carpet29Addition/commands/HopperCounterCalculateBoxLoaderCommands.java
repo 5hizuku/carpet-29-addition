@@ -3,9 +3,11 @@ package Carpet29Addition.commands;
 import carpet.commands.CounterCommand;//不需要mixin也能实现
 import org.spongepowered.asm.mixin.Mixin;
 */
-import Carpet29Addition.commands.validators.Requires;
 import carpet.helpers.HopperCounter;
 import carpet.utils.Messenger;
+
+import Carpet29Addition.commands.validators.Requires;
+import Carpet29Addition.helpers.DyeColors;
 import Carpet29Addition.utils.CommandRegistrar;
 import Carpet29Addition.utils.rules.HopperCounterBoxLoaderInterface;
 
@@ -28,7 +30,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static Carpet29Addition.RegistrationRules.hopperCounterCalculateBoxLoader;
-import static carpet.CarpetSettings.hopperCounters;
+
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 //? if < 26.4{
@@ -60,7 +62,7 @@ public class HopperCounterCalculateBoxLoaderCommands implements CommandRegistrar
                 (
                         argument("box_loader_rate", integer(1))
                                 // 需要规则和漏斗计数器启用（默认关闭）
-                                .requires(Requires.booleanRulesAndOps(() -> hopperCounterCalculateBoxLoader, () -> hopperCounters))
+                                .requires(Requires.booleanRulesAndOps(() -> hopperCounterCalculateBoxLoader))
                                 .suggests(
                                         //? if < 26.4{
                                         (_, suggestionsBuilder)
@@ -78,18 +80,12 @@ public class HopperCounterCalculateBoxLoaderCommands implements CommandRegistrar
         {
             counterCommand.then
                     (
-                            literal(dyeColor.toString())
+                            //颜色名统一小写（DyeColor#toString 会得到大写 RED，和 /counterBox red 对不上）
+                            literal(DyeColors.commandName(dyeColor))
                                     .then
                                     (
                                             argument("box_loader_rate", integer(1))
-                                                    .requires
-                                                            (
-                                                                    Requires.booleanRulesAndOps
-                                                                            (     // 需要规则和漏斗计数器启用（默认关闭）
-                                                                                    () -> hopperCounterCalculateBoxLoader,
-                                                                                    () -> hopperCounters
-                                                                            )
-                                                            )
+                                                    .requires(Requires.booleanRulesAndOps(() -> hopperCounterCalculateBoxLoader))// 需要规则和漏斗计数器启用（默认关闭）
                                                     .suggests(
                                                             //? if < 26.4{
                                                             (_, suggestionsBuilder)

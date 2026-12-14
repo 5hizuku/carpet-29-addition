@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -17,7 +16,7 @@ import java.util.List;
  * {@link LoggerRegistrar} 的实现类，等价于过去在 registerLoggers 里手写的那一长串
  * {@code LoggerRegistry.registerLogger(...)} 回调。
  * <p>
- * 开发环境与打包后的 jar 都能工作：类路径扫描交给共用的 {@link PackageScanner}。
+ * 扫包、反射、排序这些通用活儿在 {@link RegistrarLoader} 里，四个 Loader 共用一份。
  */
 public final class LoggerLoader
 {
@@ -96,58 +95,16 @@ public final class LoggerLoader
         {
             return registrars;
         }
-
-        List<LoggerRegistrar> list = new ArrayList<>();
-        for (String className : PackageScanner.scanClassNames(LOGGER_PACKAGE, LoggerLoader.class))
-        {
-            // 接口本身和本类都不是 logger，跳过
-            if (className.equals(LoggerRegistrar.class.getName()) || className.equals(LoggerLoader.class.getName()))
-            {
-                continue;
-            }
-
-            Class<?> clazz;
-            try
-            {
-                // 不初始化，避免扫描阶段就跑静态代码块
-                clazz = Class.forName(className, false, LoggerLoader.class.getClassLoader());
-            }
-            catch (ClassNotFoundException | LinkageError e)
-            {
-                LOGGER.warn("[carpet-29-addition] 跳过无法加载的 /log 类 {}", className, e);
-                continue;
-            }
-
-            if (!LoggerRegistrar.class.isAssignableFrom(clazz))
-            {
-                // 写了 createLogger 方法却忘了 implements LoggerRegistrar，会静默漏注册，这里给出提示
-                if (looksLikeLoggerRegistrar(clazz))
-                {
-                    LOGGER.warn("[carpet-29-addition] 类 {} 有 createLogger(Field) 方法但没有实现 {}，已跳过注册",
-                            className, LoggerRegistrar.class.getSimpleName());
-                }
-                continue;
-            }
-
-            if (clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers()))
-            {
-                continue;
-            }
-
-            try
-            {
-                list.add((LoggerRegistrar) clazz.getDeclaredConstructor().newInstance());
-            }
-            catch (ReflectiveOperationException e)
-            {
-                throw new RuntimeException("/log 类 " + className + " 需要公开的无参构造器", e);
-            }
-        }
-
-        // 排序让注册顺序稳定，便于复现问题
-        list.sort(Comparator.comparing(registrar -> registrar.getClass().getName()));
-        registrars = List.copyOf(list);
-        return registrars;
+        //“createLogger(Field)”是漏写 implements 时的提示依据
+        return registrars = RegistrarLoader.load
+                (
+                        LOGGER_PACKAGE,
+                        LoggerLoader.class,
+                        LoggerRegistrar.class,
+                        "/log 类",
+                        "createLogger",
+                        Field.class
+                );
     }
 
     /**
@@ -207,26 +164,6 @@ public final class LoggerLoader
                 }
             }
         });
-    }
-
-    /**
-     * 判断某个类是否"看起来想当 logger 注册器"：声明了名为 createLogger、
-     * 参数为单个 {@link Field} 的公开方法。
-     * <p>
-     * 只用来给漏写 {@code implements LoggerRegistrar} 的类打提示，
-     * 包里的纯工具类（没有该方法）不会被误报。
-     */
-    private static boolean looksLikeLoggerRegistrar(Class<?> clazz)
-    {
-        try
-        {
-            var method = clazz.getDeclaredMethod("createLogger", Field.class);
-            return Modifier.isPublic(method.getModifiers());
-        }
-        catch (NoSuchMethodException | LinkageError e)
-        {
-            return false;
-        }
     }
 
     /** 注册器与它创建出来的 logger 实例 */

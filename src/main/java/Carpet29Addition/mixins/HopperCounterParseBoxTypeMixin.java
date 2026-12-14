@@ -1,6 +1,7 @@
 package Carpet29Addition.mixins;
 
 import Carpet29Addition.RegistrationRules;
+import Carpet29Addition.helpers.ContainerCounterHelper.Fill;
 import Carpet29Addition.utils.rules.HopperCounterParseBoxTypeInterface;
 
 import carpet.CarpetSettings;
@@ -8,10 +9,9 @@ import carpet.helpers.HopperCounter;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,7 +19,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static Carpet29Addition.helpers.ContainerCounterHelper.getContainerFromBoxItem;
+import static Carpet29Addition.helpers.ContainerCounterHelper.fillOf;
+import static Carpet29Addition.helpers.ContainerCounterHelper.getBoxContents;
+import static Carpet29Addition.helpers.ContainerCounterHelper.isSameItemAndComponents;
 
 @Mixin(HopperCounter.class)
 public class HopperCounterParseBoxTypeMixin implements HopperCounterParseBoxTypeInterface
@@ -30,49 +32,38 @@ public class HopperCounterParseBoxTypeMixin implements HopperCounterParseBoxType
     private void Parse(MinecraftServer server, ItemStack stack, CallbackInfo ci)
     {
         if (!(RegistrationRules.hopperCounterParseBoxType && CarpetSettings.hopperCounters)) return;
-        if(stack.is(ItemTags.SHULKER_BOXES))
+        if(!stack.is(ItemTags.SHULKER_BOXES)) return;
+
+        boxType[0] += stack.getCount();
+        //直接读 CONTAINER 组件，不再 new SimpleContainer 拷贝一遍（这里每个盒子都会走一次）
+        ItemContainerContents contents = getBoxContents(stack);
+
+        //空盒、不满盒、满盒：等价于原版红石信号的 0、1~14、15
+        Fill fill = fillOf(contents);
+        if (fill == Fill.EMPTY) boxType[1] += stack.getCount();
+        else if (fill == Fill.FULL) boxType[3] += stack.getCount();
+        else boxType[2] += stack.getCount();
+
+        //纯盒 / 杂盒：以第一个非空槽位为基准，比较后面每个非空槽位的“物品 + 组件”
+        ItemStackTemplate key = null;
+        boolean pure = true;
+        for (ItemStackTemplate slot : contents.nonEmptyItems())
         {
-            boxType[0] += stack.getCount();
-            SimpleContainer box = getContainerFromBoxItem(stack);//把物品形式的盒子转变成抽象的相同槽位数的容器，方便后面判断填充度和纯杂
-            //从容器里获取红石信号[0,15]，然后判断空盒、不满盒、满盒
-            switch (AbstractContainerMenu.getRedstoneSignalFromContainer(box))
+            if (key == null)//第一个非空槽位
             {
-                case 0: boxType[1] += stack.getCount();break; //空盒
-                case 15: boxType[3] += stack.getCount();break; //满盒
-                default: boxType[2] += stack.getCount();break; //不满盒
+                key = slot;
+                continue;
             }
-            //1.先找第一个有物品的槽位，将其设置为key，然后判断后面的非空槽位的物品是否跟key的物品类型相同
-            //2.若任意一个槽位有与key不同的物品，说明是杂盒
-            //3.如果遍历了所有非空槽位，其物品类型都与key相等，说明纯盒
-            ItemStack key = null;
-            boolean pure = true;
-            for(int i =0;i<ShulkerBoxBlockEntity.CONTAINER_SIZE;i++)
+            if (!isSameItemAndComponents(key, slot))//有任意一个不同就是杂盒
             {
-                ItemStack slot = box.getItem(i);
-                if(key == null)//第一步
-                {
-                    if(!(slot.isEmpty())) {key = slot;}
-                }
-                else
-                {
-                    if(slot.isEmpty()) continue;//如果是空槽位直接进入下一次循环，也就是判断下一个槽位的物品
-                    if
-                    (
-                            !ItemStack.isSameItemSameComponents(key, slot)
-                            //原写法没法判断附魔书
-//                            !key.getHoverName().getString().equals//排除同物品不同名的情况
-//                                    (slot.getHoverName().getString())
-//                            || !key.getItem().equals(slot.getItem())//排除同名不同物品的情况
-                    )//第二步
-                    {
-                        boxType[5]+=stack.getCount();//杂盒
-                        pure = false;
-                        break;
-                    }
-                }
+                pure = false;
+                break;
             }
-            //遍历完了还没找到与key不同类型的物品，说明是纯盒（需把空盒的情况（即key从未被赋值）排除出去）
-            if(key != null && pure) boxType[4]+=stack.getCount();//第三步判断纯盒
+        }
+        if (key != null)//空盒不算纯盒（key 从未被赋值）
+        {
+            if (pure) boxType[4] += stack.getCount();
+            else boxType[5] += stack.getCount();
         }
     }
     @Override

@@ -1,6 +1,7 @@
 package Carpet29Addition.commands;
 
 import Carpet29Addition.commands.validators.Requires;
+import Carpet29Addition.helpers.ContainerScanner;
 import Carpet29Addition.network.registration.LitematicaSelectionArea;
 import Carpet29Addition.utils.CommandRegistrar;
 
@@ -24,19 +25,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
 
 import java.util.*;
 
 import static Carpet29Addition.RegistrationRules.bulkItemCounter;
-import static Carpet29Addition.helpers.ContainerCounterHelper.getContainerFromBoxItem;
+import static Carpet29Addition.helpers.ContainerCounterHelper.getBoxContents;
 import static carpet.helpers.HopperCounter.guessColor;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -143,56 +145,56 @@ public class BulkItemCounterCommands implements CommandRegistrar
                         );
         dispatcher.register(bulkItemCounterCommands);
     }
-    //容器里的盒子内的各物品的数量，照搬地毯的漏斗计数器存储物品和对应数量的写法
-    public final Object2LongMap<Item> counter = new Object2LongLinkedOpenHashMap<>();
     //brigadier格式的无物品提示
     public static final SimpleCommandExceptionType noItemExceptionType
             = new SimpleCommandExceptionType(Component.literal("范围内的容器中没有物品！"));
     //无容器提示
     public static final SimpleCommandExceptionType noContainerExceptionType
             = new SimpleCommandExceptionType(Component.literal("范围内的没有容器！"));
-    //发包后保存的参数
-    public record Pending(boolean shulker, boolean listAll) {}
+    //区块全部未加载提示：按区块遍历会跳过未加载区块，所以要跟“真的没放容器”区分开
+    public static final SimpleCommandExceptionType noLoadedChunkExceptionType
+            = new SimpleCommandExceptionType(Component.literal("范围内的区块都没有加载，无法统计！"));
+    //发包后保存的参数：额外记下维度和过期 tick。
+    //维度：玩家在“发包”和“回包”之间换了维度的话，旧坐标算到新维度里结果是错的，要拒绝。
+    //过期 tick：玩家发包后直接退出游戏，条目会留在 map 里；下次任何人回包时顺手清掉过期的（惰性 GC）。
+    public record Pending(boolean shulker, boolean listAll, ResourceKey<Level> dimension, long expireTick) {}
     //指令的参数区分玩家
     public static final Map<UUID, BulkItemCounterCommands.Pending> PENDING = new HashMap<>();
+    //投影选区是客户端本地读取、立刻回包，600 tick（30 秒）已经非常宽松
+    private static final long REQUEST_TIMEOUT_TICKS = 600L;
     //坐标模式执行的方法
-    public int countTotalItemPos
+    public static int countTotalItemPos
     (CommandSourceStack source, BlockPos posFrom, BlockPos posTo,boolean shulker,boolean listAll) throws CommandSyntaxException
     {
-        //将角点转化成矩形区域，给两个角点的xyz分别取大和取小，得到顺序固定的两个坐标，pos1为小，pos2为大
-        //方便从小到大遍历
-        int[] pos1 = new int[]
-                {
-                        Math.min(posFrom.getX(),posTo.getX()),
-                        Math.min(posFrom.getY(), posTo.getY()),
-                        Math.min(posFrom.getZ(), posTo.getZ())
-                };
-        int[] pos2 = new int[]
-                {
-                        Math.max(posFrom.getX(), posTo.getX()),
-                        Math.max(posFrom.getY(), posTo.getY()),
-                        Math.max(posFrom.getZ(), posTo.getZ())
-                };
-//        BlockPos posMin = new BlockPos(pos1[0], pos1[1], pos1[2]);//最小点
-//        BlockPos posMax = new BlockPos(pos2[0], pos2[1], pos2[2]);//最大点
-        boolean isContainerExist = false;
-        for (int x = pos1[0]; x <= pos2[0]; x++)//三个for循环，分别遍历x、y、z轴，进行计数
+        //计数器是本次执行的局部变量：中途抛异常也不会把半份数据带到下一次执行，
+        //也不用担心同 tick 两个来源交替调用时互相污染（以前它是命令对象上的字段）
+        Object2LongMap<Item> counter = new Object2LongLinkedOpenHashMap<>();
+        //按“区块”遍历范围内的容器：只读已加载的区块，不会像逐方块 getBlockEntity(pos) 那样强制加载区块
+        ContainerScanner.Result scanResult = ContainerScanner.forEachContainer
+                (
+                        source.getLevel(),
+                        posFrom,
+                        posTo,
+                        (container, blockEntity) -> countItemInContainer(container, shulker, counter)
+                );
+        if (scanResult.areaTooLarge()) throw ContainerScanner.AREA_TOO_LARGE.create();
+        if (scanResult.containers() == 0)
         {
-            for (int y = pos1[1]; y <= pos2[1]; y++)
-            {
-                for (int z = pos1[2]; z <= pos2[2]; z++)
-                {
-                    BlockEntity be = source.getLevel().getBlockEntity(new BlockPos(x, y, z));
-                    if(be instanceof Container container)
-                    {
-                        isContainerExist = true;
-                        countItemInContainer(container,shulker);
-                    }
-                }
-            }
+            //一个容器都没有：要区分“玩家没放容器”和“区块根本没加载”，后者不是玩家的配置问题
+            if (scanResult.skippedChunks() > 0) throw noLoadedChunkExceptionType.create();
+            throw noContainerExceptionType.create();
         }
-        if(!isContainerExist) throw noContainerExceptionType.create();
         if(counter.isEmpty()) throw noItemExceptionType.create();
+        //有区块没加载时结果会偏小，先提醒玩家，避免把偏小的结果当真
+        if (scanResult.skippedChunks() > 0)
+        {
+            source.sendSuccess(() -> Messenger.c
+                    (
+                            "y 注意", "g : ",
+                            "r " + scanResult.skippedChunks(), "y 个区块未加载，统计结果偏小",
+                            "g （可等区块加载后重试）"
+                    ), false);
+        }
         //输出列表也参考漏斗计数器，先列出总数，然后给value降序排序，再给每个物品添加颜色，最后按一样的格式输出
         List<Component> items = new ArrayList<>();
         items.add
@@ -232,7 +234,7 @@ public class BulkItemCounterCommands implements CommandRegistrar
                 break;
             }
         }
-        counter.clear();
+        //counter 是局部变量，方法结束自动回收，不需要也不能 clear()
         return 1;
     }
     //投影模式执行的方法
@@ -245,27 +247,34 @@ public class BulkItemCounterCommands implements CommandRegistrar
             return 0;
         }
         ServerPlayNetworking.send(player, new LitematicaSelectionArea.RequestPosPayload(BulkItemCounterCommands.class.getSimpleName()));//发包告诉客户端我要你投影选区的两个角点
-        //把指令的参数存好，等客户端发回来再计算
-        PENDING.put(player.getUUID(), new Pending(shulker, listAll));//.put()是直接替换value
+        //把指令的参数存好，等客户端发回来再计算；同时记下维度和过期时间
+        long now = player.level().getGameTime();
+        //发包前也顺手清理一次过期请求：否则“只用过一次、之后再没人用”的服务器上，旧条目会一直留到重启
+        PENDING.entrySet().removeIf(entry -> entry.getValue().expireTick() < now);
+        PENDING.put(player.getUUID(), new Pending
+                (
+                        shulker,
+                        listAll,
+                        player.level().dimension(),
+                        now + REQUEST_TIMEOUT_TICKS
+                ));//.put()是直接替换value
         //这里只发包不进行计算，不然只会计算第一个发包的玩家给的数据
         return 1;
     }
-    public void countItemInBoxItem(ItemStack stack)
+    //是盒子就把盒子内的物品数量和物品种类累加到 counter 里（counter 由调用方传入，方法本身不存状态）
+    public static void countItemInBoxItem(ItemStack stack, Object2LongMap<Item> counter)
     {
         if(!stack.is(ItemTags.SHULKER_BOXES)) {return;}
-        //是盒子就把盒子内的物品数量和物品种类加到counter里
-        SimpleContainer box = getContainerFromBoxItem(stack);//先把盒子的物品都“复制”到一个抽象的容器里
-        for(int i = 0; i< ShulkerBoxBlockEntity.CONTAINER_SIZE; i++)//遍历所有槽位，累加里面的物品种类和数量
+        //直接读 CONTAINER 组件并遍历非空槽位：不再 new SimpleContainer、不再整份拷贝
+        ItemContainerContents contents = getBoxContents(stack);
+        for (ItemStackTemplate template : contents.nonEmptyItems())
         {
-            ItemStack slot = box.getItem(i);
-            if(slot.isEmpty()) continue;//1.先判断槽位是否为空，为空则遍历下个槽位
-            //不为空
-            Item item = slot.getItem();//获取物品类型
-            //给对应物品累加数量，依旧照搬地毯的漏斗计数器添加物品的写法，yysy这个写法确实nb
-            counter.put(item, counter.getLong(item) + slot.getCount());
+            Item item = template.item().value();//获取物品类型
+            //给对应物品累加数量，依旧照搬地毯的漏斗计数器添加物品的写法
+            counter.put(item, counter.getLong(item) + template.count());
         }
     }
-    public void countItemInContainer(Container container,boolean shulker)
+    public static void countItemInContainer(Container container, boolean shulker, Object2LongMap<Item> counter)
     {
         for(ItemStack slot : container)
         {
@@ -275,16 +284,31 @@ public class BulkItemCounterCommands implements CommandRegistrar
                 Item item = slot.getItem();
                 counter.put(item, counter.getLong(item) + slot.getCount());
             }
-            countItemInBoxItem(slot);
+            countItemInBoxItem(slot, counter);
         }
     }
     public static void finishCount(ServerPlayer player, BlockPos pos1, BlockPos pos2) throws CommandSyntaxException
     {
+        long now = player.level().getGameTime();
         Pending pending = PENDING.remove(player.getUUID());
+        //惰性清理：每次回包都把所有人的过期请求扫一遍，玩家中途退出留下的条目不会永久占内存
+        PENDING.entrySet().removeIf(entry -> entry.getValue().expireTick() < now);
         if (pending == null) return;
-        new BulkItemCounterCommands().countTotalItemPos
+        CommandSourceStack source = player.createCommandSourceStack();
+        if (pending.expireTick() < now)
+        {
+            source.sendFailure(Component.literal("投影选区请求已超时，请重新执行指令！").withStyle(ChatFormatting.RED));
+            return;
+        }
+        //回包时玩家可能已经换了维度，旧维度的坐标算到新维度里结果是错的
+        if (!pending.dimension().equals(player.level().dimension()))
+        {
+            source.sendFailure(Component.literal("执行指令后切换了维度，请重新执行指令！").withStyle(ChatFormatting.RED));
+            return;
+        }
+        countTotalItemPos
                 (
-                        player.createCommandSourceStack(),
+                        source,
                         pos1,
                         pos2,
                         pending.shulker(),

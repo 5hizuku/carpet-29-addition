@@ -14,44 +14,51 @@ base {
 // Loom 在配置阶段需要 access widener 来拓宽方法访问权限（compileJava 在 processResources 之前）
 def mcVer = sc.current.version
 
+// 把 ">= 26.2<26.4" 之类的链式条件解析成布尔值。
+// 注意：标记行本身的写法要宽容——stonecutter 允许 "//? if"、"//?if"、"//? if >= 26.2"（操作符后有空格）、
+// "//?}"、"//? }"（收尾标记带空格），全部都要认，否则 skip 状态会溢出到文件末尾把内容吞掉。
 def processConditionalComments = { File src, String version ->
     if (!src.exists()) return ""
+    def pa = version.split('\\.')*.toInteger()
     def lines = src.readLines()
     def result = []
-    def skip = false
+    def skipStack = []   // 每层条件块是否跳过；用栈而非单标志，顺带支持嵌套块
     lines.each { line ->
         def trimmed = line.trim()
-        if (trimmed.startsWith("//? if")) {
-            def cond = trimmed.replaceAll(/^\/\/\? if\s+/, "").replaceAll(/\{.*$/, "").trim()
+        def compact = trimmed.replaceAll(/\s+/, "")
+        def ifMatch = (trimmed =~ /^\/\/\?\s*if\s*(.+)$/)
+        if (ifMatch.matches()) {
+            def cond = ifMatch[0][1].replaceAll(/\{.*$/, "").trim()
+            // 先去掉操作符与版本号之间的空格（">= 26.2" -> ">=26.2"）。
+            // 不去掉的话按空白切分会把 ">=" 拆成 op=">" + 版本号 "="，toInteger() 直接抛 NumberFormatException
+            cond = cond.replaceAll(/([<>=!]+)\s+/, '$1')
             def allMatch = true
             cond.split(/\s+/).each { part ->
-                def m = (part =~ /^([<>=!]+)(.+)$/)
-                if (m.matches()) {
-                    def op = m[0][1]
-                    def target = m[0][2].trim()
-                    def pa = version.split('\\.')*.toInteger()
-                    def pb = target.split('\\.')*.toInteger()
-                    def maxLen = Math.max(pa.size(), pb.size())
-                    def cmp = 0
-                    for (int i = 0; i < maxLen; i++) {
-                        def va = i < pa.size() ? pa[i] : 0
-                        def vb = i < pb.size() ? pb[i] : 0
-                        if (va != vb) { cmp = va - vb; break }
-                    }
-                    def match = true
-                    if (op == '>=') match = cmp >= 0
-                    else if (op == '<=') match = cmp <= 0
-                    else if (op == '>') match = cmp > 0
-                    else if (op == '<') match = cmp < 0
-                    else if (op == '!=') match = cmp != 0
-                    else if (op == '==') match = cmp == 0
-                    if (!match) { allMatch = false }
+                if (!part) return
+                def m = (part =~ /^([<>=!]*)([0-9][0-9.]*)$/)
+                if (!m.matches()) return   // 认不出的条件项就忽略，别误伤内容
+                def op = m[0][1] ?: '=='
+                def pb = m[0][2].split('\\.')*.toInteger()
+                def maxLen = Math.max(pa.size(), pb.size())
+                def cmp = 0
+                for (int i = 0; i < maxLen; i++) {
+                    def va = i < pa.size() ? pa[i] : 0
+                    def vb = i < pb.size() ? pb[i] : 0
+                    if (va != vb) { cmp = va - vb; break }
                 }
+                def match = true
+                if (op == '>=') match = cmp >= 0
+                else if (op == '<=') match = cmp <= 0
+                else if (op == '>') match = cmp > 0
+                else if (op == '<') match = cmp < 0
+                else if (op == '!=') match = cmp != 0
+                else if (op == '==') match = cmp == 0
+                if (!match) { allMatch = false }
             }
-            skip = !allMatch
-        } else if (trimmed.startsWith("//?}")) {
-            skip = false
-        } else if (!skip) {
+            skipStack << !allMatch
+        } else if (compact == "//?}") {
+            if (!skipStack.isEmpty()) skipStack.pop()
+        } else if (!skipStack.any { it }) {
             result << line
         }
     }
@@ -142,9 +149,10 @@ processResources {
 tasks.named('processResources').configure {
     doLast {
         def aw = file("${buildDir}/resources/main/carpet-29-addition.accesswidener")
-        if (aw.exists()) aw.text = processConditionalComments(aw, mcVer)
+        // 只处理含条件注释的副本；重复执行时文件已无 "//?"，跳过以免二次处理
+        if (aw.exists() && aw.text.contains("//?")) aw.text = processConditionalComments(aw, mcVer)
         def mj = file("${buildDir}/resources/main/carpet-29-addition.mixins.json")
-        if (mj.exists()) mj.text = processConditionalComments(mj, mcVer)
+        if (mj.exists() && mj.text.contains("//?")) mj.text = processConditionalComments(mj, mcVer)
 
         // data 下所有 JSON（配方等）的 //? 条件注释：stonecutter 只处理 .java，这里补上
         // 条件不成立时整块被跳过 -> 结果为空 -> 必须删掉文件（空 JSON 同样会让数据包加载失败）

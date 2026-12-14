@@ -2,6 +2,7 @@ package Carpet29Addition.commands;
 
 import Carpet29Addition.RegistrationRules;
 import Carpet29Addition.commands.validators.Requires;
+import Carpet29Addition.helpers.ContainerScanner;
 import Carpet29Addition.network.registration.LitematicaSelectionArea;
 import Carpet29Addition.utils.CommandRegistrar;
 
@@ -22,9 +23,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 
 import java.util.*;
@@ -161,71 +163,63 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
     public void stackSizeValidator (int stackSize) throws CommandSyntaxException
     {if (!legalStackSize.contains(stackSize))throw illegalStackSizeException.create();}
 
-    //只统计当前方块的槽位数量，不统计实体的槽位，并且让大箱子只返回27而不是54，避免重复计算
-    public int getBlockInventorySize(CommandSourceStack source, BlockPos pos, boolean shulker)
-    {
-//        if(Shulker)return 0;     woc我在写什么？？？？？？？应该是shulker模式下不统计shulker的槽位，因为盒子没法套盒子
-        BlockEntity be = source.getLevel().getBlockEntity(pos);
-        if(shulker && be instanceof ShulkerBoxBlockEntity)
-        {
-            return 0;
-        }
-        if (be instanceof Container container)
-        {
-            return container.getContainerSize();
-        }
-        return 0;//都不是就不统计，都为0
-    }
+    //统计结果：槽位总数 + 因为区块未加载而跳过的区块数（大于0说明结果偏小）
+    public record InventorySize(int slots, int skippedChunks) {}
 
-    //统计范围内所有容器的槽位数量
-    public int getTotalInventorySize(CommandSourceStack source, BlockPos posFrom, BlockPos posTo, boolean shulker)
+    //统计范围内所有容器的槽位数量：按“区块”遍历，不会强制加载任何区块
+    public InventorySize getTotalInventorySize(CommandSourceStack source, BlockPos posFrom, BlockPos posTo, boolean shulker) throws CommandSyntaxException
     {
-        //将角点转化成矩形区域，给两个角点的xyz分别取大和取小，得到顺序固定的两个坐标，pos1为小，pos2为大
-        //方便从小到大遍历
-        int[] pos1 = new int[]
-                {
-                        Math.min(posFrom.getX(),posTo.getX()),
-                        Math.min(posFrom.getY(), posTo.getY()),
-                        Math.min(posFrom.getZ(), posTo.getZ())
-                };
-        int[] pos2 = new int[]
-                {
-                        Math.max(posFrom.getX(), posTo.getX()),
-                        Math.max(posFrom.getY(), posTo.getY()),
-                        Math.max(posFrom.getZ(), posTo.getZ())
-                };
-        //遍历矩形区域，判断每个坐标是否为容器，是则取其槽位数量，否则取0
-        int totalInventorySize = 0;
-        for (int x = pos1[0]; x <= pos2[0]; x++)//三个for循环，分别遍历x、y、z轴，获取槽位数
-        {
-            for (int y = pos1[1]; y <= pos2[1]; y++)
-            {
-                for (int z = pos1[2]; z <= pos2[2]; z++)
-                {
-                    totalInventorySize += getBlockInventorySize(source, new BlockPos(x, y, z), shulker);
-                }
-            }
-        }
-        return totalInventorySize;
+        //lambda 里改不了外面的局部变量，用一个只有一个元素的数组当可变计数器（Java 里最常见的小技巧）
+        int[] slots = {0};
+        ContainerScanner.Result scanResult = ContainerScanner.forEachContainer
+                (
+                        source.getLevel(),
+                        posFrom,
+                        posTo,
+                        (container, blockEntity) ->
+                        {
+                            //潜影盒模式下盒子不能装盒子，跳过盒子本身的槽位
+                            if (shulker && blockEntity instanceof ShulkerBoxBlockEntity) return;
+                            slots[0] += container.getContainerSize();
+                        }
+                );
+        if (scanResult.areaTooLarge()) throw ContainerScanner.AREA_TOO_LARGE.create();
+        return new InventorySize(slots[0], scanResult.skippedChunks());
     }
     //指令方法，计算范围内所有容器的容量总和，考虑堆叠数量和是否为潜影盒模式
     public int getCapacity(CommandSourceStack source, BlockPos posFrom, BlockPos posTo, int stackSize, boolean shulker) throws CommandSyntaxException
     {
         stackSizeValidator(stackSize);
-        long totalCapacity = (long) getTotalInventorySize(source, posFrom, posTo, shulker)
+        InventorySize inventorySize = getTotalInventorySize(source, posFrom, posTo, shulker);
+        long totalCapacity = (long) inventorySize.slots()
                             * stackSize
                             * (shulker ? ShulkerBoxBlockEntity.CONTAINER_SIZE : 1);//三元表达式true在前false在后
         source.sendSuccess(() ->
-                (
-                        totalCapacity > 0  //为0则说明范围内没有容器
-                        ?
-                        Component.literal("范围内所有容器的容量总和为").withStyle(ChatFormatting.WHITE)
-                        .append(Component.literal(String.valueOf(totalCapacity)).withStyle(ChatFormatting.GOLD))
-                        .append(Component.literal("（" + stackSize + "）").withStyle(ChatFormatting.GOLD))
-                        :
-                        Component.literal("范围内没有可用容器！")
-                        .withStyle(ChatFormatting.RED)
-                )
+                {
+                    if (totalCapacity <= 0)//为0则说明范围内没有可用容器
+                    {
+                        //没槽位也要区分：是玩家没放容器，还是区块根本没加载（后者不是配置问题，提示要准确）
+                        return Component.literal
+                                (
+                                        inventorySize.skippedChunks() > 0
+                                                ? "范围内的区块都没有加载，无法计算！"
+                                                : "范围内没有可用容器！"
+                                ).withStyle(ChatFormatting.RED);
+                    }
+                    MutableComponent message = Component.literal("范围内所有容器的容量总和为").withStyle(ChatFormatting.WHITE)
+                            .append(Component.literal(String.valueOf(totalCapacity)).withStyle(ChatFormatting.GOLD))
+                            .append(Component.literal("（" + stackSize + "）").withStyle(ChatFormatting.GOLD));
+                    //有未加载区块时结果偏小，追加提示
+                    if (inventorySize.skippedChunks() > 0)
+                    {
+                        message.append
+                                (
+                                        Component.literal("（" + inventorySize.skippedChunks() + " 个区块未加载，已跳过）")
+                                                .withStyle(ChatFormatting.YELLOW)
+                                );
+                    }
+                    return message;
+                }
                 ,false);//false表示不给所有的op播报，只给命令源和控制台播报
         return 1;
     }
@@ -239,25 +233,53 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
             return 0;
         }
         ServerPlayNetworking.send(player, new LitematicaSelectionArea.RequestPosPayload(ContainerCapacityCalculatorCommands.class.getSimpleName()));//发包告诉客户端我要你投影选区的两个角点
-        //把指令的参数存好，等客户端发回来再计算
-        PENDING.put(player.getUUID(), new Pending(stackSize, shulker));//.put()是直接替换value
+        //把指令的参数存好，等客户端发回来再计算；同时记下维度和过期时间
+        long now = player.level().getGameTime();
+        //发包前也顺手清理一次过期请求：否则“只用过一次、之后再没人用”的服务器上，旧条目会一直留到重启
+        PENDING.entrySet().removeIf(entry -> entry.getValue().expireTick() < now);
+        PENDING.put(player.getUUID(), new Pending
+                (
+                        stackSize,
+                        shulker,
+                        player.level().dimension(),
+                        now + REQUEST_TIMEOUT_TICKS
+                ));//.put()是直接替换value
         //这里只发包不进行计算，不然只会计算第一个发包的玩家给的数据
         return 1;
     }
-    //把指令的参数存好，等客户端发回来再计算
-    public record Pending(int stackSize, boolean shulker) {}
+    //把指令的参数存好，等客户端发回来再计算。
+    //维度：玩家在“发包”和“回包”之间换了维度的话，旧坐标算到新维度里结果是错的，要拒绝。
+    //过期 tick：玩家发包后直接退出游戏，条目会留在 map 里；下次任何人回包时顺手清掉过期的（惰性 GC）。
+    public record Pending(int stackSize, boolean shulker, ResourceKey<Level> dimension, long expireTick) {}
     //指令的参数区分玩家
     public static final Map<UUID, Pending> PENDING = new HashMap<>();
+    //投影选区是客户端本地读取、立刻回包，600 tick（30 秒）已经非常宽松
+    private static final long REQUEST_TIMEOUT_TICKS = 600L;
     //由LitematicaSelectionArea#registerServerReceivers回调：客户端把投影选区的角点发回来了，
     //取出指令发包时暂存在PENDING里的参数（stackSize和shulker），完成容量计算
     public static void finishCapacityCalc(ServerPlayer player, BlockPos pos1, BlockPos pos2) throws CommandSyntaxException
     {
+        long now = player.level().getGameTime();
         Pending pending = PENDING.remove(player.getUUID());
+        //惰性清理：每次回包都把所有人的过期请求扫一遍，玩家中途退出留下的条目不会永久占内存
+        PENDING.entrySet().removeIf(entry -> entry.getValue().expireTick() < now);
         if (pending == null) return;
         //这里的player是SeverPlayer类，方法需要CommandSourceStack类，要用createCommandSourceStack()把SeverPlayer类转换为CommandSourceStack类
+        CommandSourceStack source = player.createCommandSourceStack();
+        if (pending.expireTick() < now)
+        {
+            source.sendFailure(Component.literal("投影选区请求已超时，请重新执行指令！").withStyle(ChatFormatting.RED));
+            return;
+        }
+        //回包时玩家可能已经换了维度，旧维度的坐标算到新维度里结果是错的
+        if (!pending.dimension().equals(player.level().dimension()))
+        {
+            source.sendFailure(Component.literal("执行指令后切换了维度，请重新执行指令！").withStyle(ChatFormatting.RED));
+            return;
+        }
         new ContainerCapacityCalculatorCommands().getCapacity
                 (
-                        player.createCommandSourceStack(),
+                        source,
                         pos1,
                         pos2,
                         pending.stackSize(),
