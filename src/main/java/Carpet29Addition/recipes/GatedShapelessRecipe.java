@@ -124,7 +124,7 @@ public class GatedShapelessRecipe extends NormalCraftingRecipe
         return true;
     }
 
-    //无序合成匹配：格子里的物品和配方材料两两配对（这部分 26.x 没变，你写的是对的）
+    //无序合成匹配：格子里的物品和配方材料两两配对
     private boolean matchesIngredients(CraftingInput input)
     {
         List<ItemStack> placed = new ArrayList<>();
@@ -154,24 +154,15 @@ public class GatedShapelessRecipe extends NormalCraftingRecipe
 
     //拿走产物时生成物品：模板.create() 每次生成全新的栈（26.x 单参数！）
     @Override
-    public @NonNull ItemStack assemble(@NonNull CraftingInput input)
-    {
-        return result.create();
-    }
+    public @NonNull ItemStack assemble(@NonNull CraftingInput input){return result.create();}
 
     //告诉框架"翻译官"是谁（返回类型必须带泛型约束，这是之前冲突报错的原因）
     @Override
-    public @NonNull RecipeSerializer<GatedShapelessRecipe> getSerializer()
-    {
-        return SERIALIZER;
-    }
+    public @NonNull RecipeSerializer<GatedShapelessRecipe> getSerializer(){return SERIALIZER;}
 
     //26.x 新增的抽象方法：告诉配方书"材料该怎么摆进格子"，无序配方直接把材料列表丢给它
     @Override
-    protected @NonNull PlacementInfo createPlacementInfo()
-    {
-        return PlacementInfo.create(ingredients);
-    }
+    protected @NonNull PlacementInfo createPlacementInfo(){return PlacementInfo.create(ingredients);}
 
     //注意：getType() 不用写（CraftingRecipe 接口已给默认实现）；
     //canCraftInDimensions/getResultItem 也不用写（接口里已经没有这两个方法了）

@@ -99,8 +99,8 @@ public class GatedShapedRecipe extends NormalCraftingRecipe
     private boolean gateOpen()
     {
         //? if>=26.4{
-        /*if("iciclesCraftIntoIce".equals(gate)) return RegistrationRules.iciclesCraftIntoIce;
-        if("iciclesCraftIntoIceCrystal".equals(gate)) return RegistrationRules.iciclesCraftIntoIceCrystal;
+        /*if("iciclesCraftIntoIce".equals(gate))return RegistrationRules.iciclesCraftIntoIce;
+        if("iciclesCraftIntoIceCrystal".equals(gate))return RegistrationRules.iciclesCraftIntoIceCrystal;
         *///?}
         return true;
     }
@@ -114,8 +114,5 @@ public class GatedShapedRecipe extends NormalCraftingRecipe
     //图案摆放信息：pattern.ingredients()返回List<Optional<Ingredient>>，
     //图案里空格的位置正好是Optional.empty()，直接丢给createFromOptionals
     @Override
-    protected @NonNull PlacementInfo createPlacementInfo()
-    {
-        return PlacementInfo.createFromOptionals(pattern.ingredients());
-    }
+    protected @NonNull PlacementInfo createPlacementInfo() {return PlacementInfo.createFromOptionals(pattern.ingredients());}
 }
