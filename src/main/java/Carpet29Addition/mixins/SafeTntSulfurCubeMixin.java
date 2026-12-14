@@ -13,15 +13,7 @@ import static Carpet29Addition.RegistrationRules.safeTntSulfurCube;
 @Mixin(SulfurCube.class)
 public class SafeTntSulfurCubeMixin
 {
-    @ModifyExpressionValue
-            (
-                    method = "hurtServer",
-                    at = @At
-                            (
-                            value = "INVOKE",
-                            target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z"
-                            )
-            )
+    @ModifyExpressionValue(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z"))
     private boolean safeHurtServer(boolean original) {return !safeTntSulfurCube && original;}
 }
 //?}
