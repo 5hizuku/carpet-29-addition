@@ -177,6 +177,7 @@ public class RegistrationRules
      * 1.先判断配方是否有序，然后往往GatedShapedRecipe类或者GatedShapelessRecipe类里的gateOpen方法里加入
      * if ("规则名".equals(gate)) return RegistrationRules.规则名;
      * 2.给规则加上validators = {ReloadRecipeOnChange.class}
+     * 3.合成配方的json文件里要带上"gate" : "规则名",
      */
     //可拆解冰块
     @Rule(
