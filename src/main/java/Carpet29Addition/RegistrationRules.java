@@ -15,7 +15,7 @@ public class RegistrationRules
 {
     //新建规则分类，记得去语言文件添加翻译键
     //翻译键格式："carpet.category.分类名"，分类名即下面等于号后面的字符串，没有不会报错但是没法翻译
-    public static final String STORAGE_TECH = "Storage Tech";// 储电分类
+    public static final String STORAGE_TECH = "StorageTech";// 储电分类
     public static final String CALCULATOR = "Calculator";// 计算器分类
 
     //规则设置，记得为每个规则添加.name、.desc、.extra.x（可选）翻译键
@@ -217,4 +217,8 @@ public class RegistrationRules
     /*@Rule(categories = {"29", FEATURE})
     public static boolean snowGolemShootIceBalls = false;
     *///?}
+
+    //投影堆叠粘贴
+    @Rule(categories = {"29", FEATURE, CREATIVE, CLIENT})
+    public static boolean litematicaPasteStackably = false;
 }
