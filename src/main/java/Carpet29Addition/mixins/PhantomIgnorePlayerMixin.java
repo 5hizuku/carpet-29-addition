@@ -1,10 +1,13 @@
 package Carpet29Addition.mixins;
 
 import carpet.patches.EntityPlayerMPFake;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
