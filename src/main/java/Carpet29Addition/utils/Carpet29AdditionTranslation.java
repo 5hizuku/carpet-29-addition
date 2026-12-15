@@ -18,20 +18,10 @@ public class Carpet29AdditionTranslation
     {
         //读jar里的文件流，即读取语言文件
         InputStream langFile = Carpet29AdditionTranslation.class.getClassLoader().getResourceAsStream("assets/carpet-29-addition/lang/%s.json".formatted(lang));
-        if (langFile == null) 
-        {
-            // 没有该语言的文件
-            return Collections.emptyMap();//则返回空映射，表示"这个语言我没有翻译"，不会 NPE
-        }
+        if(langFile == null){return Collections.emptyMap();}// 没有该语言的文件则返回空映射，表示"这个语言我没有翻译"，不会NPE
         String jsonData;
-        try 
-        {
-            jsonData = IOUtils.toString(langFile, StandardCharsets.UTF_8);
-        } 
-        catch (IOException e) 
-        {
-            return Collections.emptyMap();//读取文件失败，返回空映射
-        }
+        try{jsonData = IOUtils.toString(langFile, StandardCharsets.UTF_8);}
+        catch(IOException e){return Collections.emptyMap();}//读取文件失败，返回空映射
         @SuppressWarnings("deprecation") // gson 永远不会移除这个方法
         Gson gson = new GsonBuilder().setLenient().create(); // setLenient : 允许在 JSON 中包含注释，即“// 这是一个注释”或“/* 这是一个注释 */”
         return gson.fromJson(jsonData, new TypeToken<Map<String, String>>() {}.getType());//将 JSON 字符串解析为 Map<String, String> 类型
