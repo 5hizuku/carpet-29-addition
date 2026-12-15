@@ -211,4 +211,10 @@ public class RegistrationRules
     //禁用首领僵尸
     @Rule(categories = {"29", FEATURE})
     public static boolean disableLeaderZombie = false;
+
+    //雪人发射冰球
+    //? if >=26.4{
+    /*@Rule(categories = {"29", FEATURE})
+    public static boolean snowGolemShootIceBalls = false;
+    *///?}
 }
