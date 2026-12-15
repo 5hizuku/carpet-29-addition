@@ -14,6 +14,7 @@ scarpet脚本注意事项.md
 extra.md
 注入点参考总结.md
 temp.md
+src/client/java/Carpet29Addition/client/commands/客户端指令注册指南.md
 # IntelliJ
 out/
 .idea
@@ -35,3 +36,7 @@ run
 /配方JSON写法详解.md
 /.workbuddy/memory/2026-12-14.md
 /.workbuddy/memory/2026-12-15.md
+/.workbuddy/
+/.scarpet-src/
+/.tmp-src/
+/.vscode/
