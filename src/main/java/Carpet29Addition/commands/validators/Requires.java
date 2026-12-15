@@ -13,7 +13,7 @@ import java.util.function.Predicate;
 
 public class Requires
 {
-    //单boolean规则
+    //单boolean规则+权限判断
     public static Predicate<CommandSourceStack> booleanRulesAndOps(BooleanSupplier rule)
     {
         //? if >= 26.4{
@@ -27,7 +27,7 @@ public class Requires
         //?}
 
     }
-    //双boolean规则+权限判断，第一个参数为前置规则
+    //双boolean规则+权限判断
     public static Predicate<CommandSourceStack> booleanRulesAndOps(BooleanSupplier rule1, BooleanSupplier rule2)
     {
         //? if >= 26.4{
