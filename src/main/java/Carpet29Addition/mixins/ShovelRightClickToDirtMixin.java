@@ -97,7 +97,7 @@ public class ShovelRightClickToDirtMixin
     }
 }
 //?}
-//靠BlockTransformer类竟然是26.3才有的，cnm
+
 //? if < 26.3{
 /*@Mixin(ShovelItem.class)
 public class ShovelRightClickToDirtMixin
