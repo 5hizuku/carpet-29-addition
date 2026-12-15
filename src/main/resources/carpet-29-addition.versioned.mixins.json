@@ -1,0 +1,19 @@
+{
+  "required":true,
+  "minVersion":"0.8",
+  "package":"Carpet29Addition.mixins",
+  "compatibilityLevel":"JAVA_25",
+  "mixins":[
+    //? if >= 26.2 <26.4{
+    "DispenserFlintAndSteelFailKeepDurabilityMixin",
+    //? }
+    //? if >= 26.2{
+    "SafeTntSulfurCubeMixin",
+    //? }
+    //? if >= 26.4{
+    "SnowGolemShootIceBallsMixin",
+    //? }
+  ],
+  "injectors":{"defaultRequire":1},
+  "overwrites":{"requireAnnotations": true}
+}

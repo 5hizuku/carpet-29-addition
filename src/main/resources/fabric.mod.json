@@ -21,6 +21,7 @@
   },
   "mixins":
   [
+    "carpet-29-addition.versioned.mixins.json",
     "carpet-29-addition.mixins.json",
     {
       "config":"carpet-29-addition.client.mixins.json",

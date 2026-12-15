@@ -151,8 +151,16 @@ tasks.named('processResources').configure {
         def aw = file("${buildDir}/resources/main/carpet-29-addition.accesswidener")
         // 只处理含条件注释的副本；重复执行时文件已无 "//?"，跳过以免二次处理
         if (aw.exists() && aw.text.contains("//?")) aw.text = processConditionalComments(aw, mcVer)
-        def mj = file("${buildDir}/resources/main/carpet-29-addition.mixins.json")
-        if (mj.exists() && mj.text.contains("//?")) mj.text = processConditionalComments(mj, mcVer)
+        // 所有 mixin config 的 //? 条件注释：新增 config 自动纳入，不用再改这里
+        // main / client 是两个源集，资源分别在 build/resources/main、build/resources/client
+        ['main', 'client'].each { setName ->
+            fileTree("${buildDir}/resources/${setName}") { include "*.mixins.json" }.each { File f ->
+                if (f.text.contains("//?")) {
+                    // 整块条件被跳过时会留下 "X",\n] 这种尾随逗号，严格 JSON 和 Mixin 都解析不了
+                    f.text = processConditionalComments(f, mcVer).replaceAll(/,(\s*[\]}])/, '$1')
+                }
+            }
+        }
 
         // data 下所有 JSON（配方等）的 //? 条件注释：stonecutter 只处理 .java，这里补上
         // 条件不成立时整块被跳过 -> 结果为空 -> 必须删掉文件（空 JSON 同样会让数据包加载失败）
