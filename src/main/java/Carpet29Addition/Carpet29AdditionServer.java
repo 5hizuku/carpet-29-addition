@@ -1,5 +1,6 @@
 package Carpet29Addition;
 
+import Carpet29Addition.commands.ItemAlarmForContainerCommands;
 import Carpet29Addition.recipes.ModRecipes;
 import Carpet29Addition.utils.LoggerLoader;
 import Carpet29Addition.network.NetworkLoader;
@@ -107,7 +108,12 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
                 server.getCommands().sendCommands(player);//重新按requires计算并下发指令树
         });
     }
-
+    @Override
+    public void onTick(MinecraftServer server)
+    {
+        if (!server.tickRateManager().runsNormally())return;
+        ItemAlarmForContainerCommands.onTick(server);
+    }
     @Override
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext)//注册命令调用
     {

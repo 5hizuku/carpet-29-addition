@@ -29,9 +29,9 @@ public class RegistrationRules
         public Boolean validate(CommandSourceStack source, CarpetRule<Boolean> rule, Boolean newValue, String userInput)
         {
             MinecraftServer server = CarpetServer.minecraft_server;
-            //1. server为 null：启动阶段从carpet.conf读规则值，服务器还没启动
+            //1. server为null：启动阶段从carpet.conf读规则值，服务器还没启动
             //2. !isRunning()：服务器还在初始化，此时reload会出问题
-            //3. source为 ull：静默加载配置，不是玩家或命令触发的改动
+            //3. source为null：静默加载配置，不是玩家或命令触发的改动
             if (server != null && server.isRunning() && source != null)
             {
                 //这里得到的值是更改前的值，所以要取反表示修改后的值
@@ -60,10 +60,7 @@ public class RegistrationRules
     public static boolean piglinTradeEfficiencyCalculator = true; // 默认开启
 
     //容器进脏报警器
-    @Rule(
-            categories = {"29", STORAGE_TECH, SCARPET, CREATIVE, EXPERIMENTAL},
-            appSource = "item_alarm_for_container"
-         )
+    @Rule(categories = {"29", STORAGE_TECH, CREATIVE})
     public static boolean itemAlarmForContainer = false; // 默认关闭
 
     //打包机数量计算器
