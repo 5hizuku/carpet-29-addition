@@ -11,8 +11,8 @@ bin/
 # 忽略误传的无关文档
 注册命令.md
 scarpet脚本注意事项.md
-extra.md
-注入点参考总结.md
+docs/extra.md
+docs/注入点参考总结.md
 temp.md
 src/client/java/Carpet29Addition/client/commands/客户端指令注册指南.md
 # IntelliJ
@@ -27,16 +27,18 @@ hs_err_pid*
 # Common working directory
 run
 /.workbuddy/memory/2026-12-05.md
-/Stonecutter语法大全.md
+/docs/Stonecutter语法大全.md
 /.workbuddy/memory/2026-12-10.md
 /src/main/java/Carpet29Addition/loggers.md
 /src/main/java/Carpet29Addition/loggers/模板.md
 /.workbuddy/memory/2026-12-11.md
 /.workbuddy/memory/2026-12-13.md
-/配方JSON写法详解.md
+/docs/配方JSON写法详解.md
 /.workbuddy/memory/2026-12-14.md
 /.workbuddy/memory/2026-12-15.md
 /.workbuddy/
 /.scarpet-src/
 /.tmp-src/
 /.vscode/
+/docs/loggers模板.md
+/docs/客户端指令注册指南.md
