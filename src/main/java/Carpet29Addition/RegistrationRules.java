@@ -22,11 +22,7 @@ public class RegistrationRules
     //没有name和desc会报错no language key provided！！
     //extra. 后面的数字区别行，虽然支持换行符\n，但是这样看着清爽些（不过我还是用了换行符）
 
-
-        // ... 现有的分类常量和规则 ...
-
-        //规则值变化后自动执行 /reload 的通用校验器
-        //挂到哪条规则的 @Rule(validators = ...) 上，哪条规则变化就触发（原样放行，不做值校验）
+    //所有控制配方开关的规则都要带这个验证器
     private static class ReloadRecipeOnChange extends Validator<Boolean>
     {
         @Override
