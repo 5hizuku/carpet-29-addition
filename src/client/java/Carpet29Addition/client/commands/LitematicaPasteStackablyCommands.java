@@ -44,8 +44,8 @@ import static net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
 //OK大致掌握了客户端指令的开头写法
 //现在开始写完整的指令
 //指令：
-//    /pastescheme <times> <steps> -> 粘贴投影，隔几个方块，粘贴几次，没有times就只粘贴投影本身和粘贴一次步进
-//    /pastescheme <times> -> 自动解析当前投影大小，让投影互相紧贴着粘贴
+//    /stackAndPasteScheme <times> <steps> -> 粘贴投影，隔几个方块，粘贴几次，没有times就只粘贴投影本身和粘贴一次步进
+//    /stackAndPasteScheme <times> -> 自动解析当前投影大小，让投影互相紧贴着粘贴
 public class LitematicaPasteStackablyCommands implements ClientCommandRegistrar
 {
     private static final SimpleCommandExceptionType NO_LITEMATICA = new SimpleCommandExceptionType(Component.literal("安装投影模组后方可使用该指令！"));
