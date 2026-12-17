@@ -18,6 +18,7 @@ import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -145,6 +146,10 @@ public class BulkItemCounterCommands implements CommandRegistrar
                         );
         dispatcher.register(bulkItemCounterCommands);
     }
+
+    @Override
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
+
     //brigadier格式的无物品提示
     public static final SimpleCommandExceptionType noItemExceptionType
             = new SimpleCommandExceptionType(Component.literal("范围内的容器中没有物品！"));

@@ -19,7 +19,7 @@ import static net.minecraft.commands.arguments.StringArgument.word;
 *///?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -107,6 +107,10 @@ public class InputIntervalIteratorCommands implements CommandRegistrar
                 );
         dispatcher.register(inputIntervalIteratorCommand);
     }
+
+    @Override
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
+
     //假人建议列表的 SuggestionProvider（26.4 用 serverOnly 包装成标准类型）
     //? if < 26.4{
     private static SuggestionProvider<CommandSourceStack> fakePlayerSuggester()

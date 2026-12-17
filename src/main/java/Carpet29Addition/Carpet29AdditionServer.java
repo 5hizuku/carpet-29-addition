@@ -117,7 +117,7 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
     @Override
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext)//注册命令调用
     {
-        CommandLoader.registerAll(dispatcher);
+        CommandLoader.registerAll(dispatcher, commandBuildContext);
     }
 
     @Override

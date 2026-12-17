@@ -19,6 +19,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -156,6 +157,9 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                             );
         dispatcher.register(containerCapacityCalculatorCommand);
     }
+
+    @Override
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
 
     private static final Set<Integer> legalStackSize = Set.of(1, 16, 64);//合法的堆叠数量
     private static final SimpleCommandExceptionType illegalStackSizeException = new SimpleCommandExceptionType(Component.literal("堆叠数量只能是1、16、64！"));

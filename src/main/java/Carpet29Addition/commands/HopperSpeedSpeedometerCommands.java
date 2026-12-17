@@ -14,7 +14,7 @@ import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static net.minecraft.commands.arguments.IntegerArgument.getInteger;
 *///?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 
@@ -81,6 +81,10 @@ public class HopperSpeedSpeedometerCommands implements CommandRegistrar
                 .then(literal("stop").executes(c -> stop(c.getSource())));
         dispatcher.register(hopperSpeedSpeedometerCommands);
     }
+
+    @Override
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
+
     //用数组中分别存储{capacity,startTick,finishTick,offset}
     final long[] measurement ={0,0,0,0};
     //开启测量

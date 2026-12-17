@@ -20,7 +20,7 @@ import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static net.minecraft.commands.arguments.IntegerArgument.getInteger;
 *///?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
@@ -102,6 +102,10 @@ public class HopperCounterCalculateBoxLoaderCommands implements CommandRegistrar
         }
         dispatcher.register(counterCommand);
     }
+
+    @Override
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
+
     @SuppressWarnings("SameReturnValue")
     private static int addBoxLoaderAmount(CommandSourceStack sourceStack, DyeColor color, int box_Loader_Rate)
     {

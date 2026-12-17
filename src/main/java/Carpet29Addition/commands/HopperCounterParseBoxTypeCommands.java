@@ -9,7 +9,7 @@ import carpet.utils.Messenger;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.item.DyeColor;
 
@@ -39,6 +39,9 @@ public class HopperCounterParseBoxTypeCommands implements CommandRegistrar
         parseBoxTypeCommand.then(literal("reset").executes(c-> resetAll(c.getSource())));
         dispatcher.register(parseBoxTypeCommand);
     }
+
+    @Override
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
 
     public final String[] boxTypeNames = {"总数", "空盒", "不满盒", "满盒", "纯盒", "杂盒"};
     //从接口获取每种颜色的盒子类型数量数组
