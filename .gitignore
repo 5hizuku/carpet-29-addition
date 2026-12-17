@@ -14,6 +14,7 @@ scarpet脚本注意事项.md
 docs/extra.md
 docs/注入点参考总结.md
 temp.md
+docs
 src/client/java/Carpet29Addition/client/commands/客户端指令注册指南.md
 # IntelliJ
 out/
@@ -42,3 +43,4 @@ run
 /.vscode/
 /docs/loggers模板.md
 /docs/客户端指令注册指南.md
+/docs/服务端指令参数类型速查.md
