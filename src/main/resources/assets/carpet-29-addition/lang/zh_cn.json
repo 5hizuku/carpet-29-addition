@@ -84,8 +84,8 @@
   "carpet.rule.dispenserFlintAndSteelFailKeepDurability.name": "发射器使用打火石失败不消耗耐久",
   "carpet.rule.dispenserFlintAndSteelFailKeepDurability.desc": "修复26.2~26.3中发射器使用打火石失败时，会消耗打火石耐久的问题（MC-312654）",
   //荧石粉点亮告示牌
-  "carpet.rule.glowstoneLightUpSigns.name": "荧石粉点亮告示牌",
-  "carpet.rule.glowstoneLightUpSigns.desc": "开启后，荧石粉能像荧光墨囊一样点亮告示牌",
+  "carpet.rule.glowstoneDustLightUpSigns.name": "荧石粉点亮告示牌",
+  "carpet.rule.glowstoneDustLightUpSigns.desc": "开启后，荧石粉能像荧光墨囊一样点亮告示牌",
   //可拆解冰块
   "carpet.rule.iceBreakdown.name": "可拆解冰块",
   "carpet.rule.iceBreakdown.desc": "开启后，蓝冰可拆解成9个浮冰，浮冰可拆解成9个冰",
@@ -109,6 +109,10 @@
   "carpet.rule.litematicaPasteStackably.name": "投影堆叠粘贴",
   "carpet.rule.litematicaPasteStackably.desc": "启用该规则后，允许堆叠粘贴投影",
   "carpet.rule.litematicaPasteStackably.extra.0": "目前会在放置列表里拉屎，请自行清理",
+  //正确的挖掘疲劳3
+  "carpet.rule.correctMiningFatigue3.name": "正确的挖掘疲劳3",
+  "carpet.rule.correctMiningFatigue3.desc": "使挖掘疲劳3下的玩家的挖掘速度恢复到其该有的速度",
+  "carpet.rule.correctMiningFatigue3.extra.0": "0.09*0.3=0.0027这块",
 //命令
   // /explainPermissionLevel
   "Carpet29Addition.command.ExplainPermissionLevel.success": "§l=============================================§r\n权限等级\n§7§l·§r§a等级0§r：普通玩家，无作弊权限，受出生点保护限制，无作弊权限，只能用/tell、/me等基础信息类命令\n§7§l·§r§b等级1§r：主持人，不受世界出生点保护的限制，其余与普通玩家无异\n§7§l·§r§e等级2§r：游戏管理员，不受世界出生点保护的限制，允许使用/tp、/give等作弊命令\n§7§l·§r§6等级3§r：服务器管理员，允许使用/kick、/ban等多人游戏管理相关命令\n§7§l·§r§c等级4§r：服主，允许使用所有命令，如/stop、/save-all\n§l=============================================§r",

@@ -163,12 +163,12 @@ public class RegistrationRules
 
     //荧石粉点亮告示牌
     @Rule(categories = {"29", FEATURE})
-    public static boolean glowstoneLightUpSigns = false;
+    public static boolean glowstoneDustLightUpSigns = false;
 
     /*
      * 要新建开关自定义配方的规则，除了完善规则、翻译键还有自定义的合成配方之外还需要
      * 1.先判断配方是否有序，然后往往GatedShapedRecipe类或者GatedShapelessRecipe类里的gateOpen方法里加入
-     * if ("规则名".equals(gate)) return RegistrationRules.规则名;
+     * if("规则名".equals(gate))return RegistrationRules.规则名;
      * 2.给规则加上validators = {ReloadRecipeOnChange.class}
      * 3.合成配方的json文件里要带上"gate" : "规则名",
      */
@@ -214,4 +214,10 @@ public class RegistrationRules
     //投影堆叠粘贴
     @Rule(categories = {"29", FEATURE, CREATIVE, CLIENT})
     public static boolean litematicaPasteStackably = false;
+
+    //正确的挖掘疲劳3
+    //? if <26.3{
+    /*@Rule(categories = {"29", BUGFIX})
+    public static boolean correctMiningFatigue3 = true;
+    *///?}
 }
