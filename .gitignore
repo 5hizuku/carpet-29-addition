@@ -10,6 +10,10 @@ build
 bin/
 # 忽略误传的无关文档
 docs
+.workbuddy
+.scarpet-src
+.tmp-src
+.vscode
 # IntelliJ
 out/
 .idea
@@ -21,15 +25,3 @@ out/
 hs_err_pid*
 # Common working directory
 run
-/.workbuddy/memory/2026-12-05.md
-/.workbuddy/memory/2026-12-10.md
-/src/main/java/Carpet29Addition/loggers.md
-/src/main/java/Carpet29Addition/loggers/模板.md
-/.workbuddy/memory/2026-12-11.md
-/.workbuddy/memory/2026-12-13.md
-/.workbuddy/memory/2026-12-14.md
-/.workbuddy/memory/2026-12-15.md
-/.workbuddy/
-/.scarpet-src/
-/.tmp-src/
-/.vscode/
