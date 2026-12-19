@@ -10,6 +10,7 @@ build
 bin/
 # 忽略误传的无关文档
 docs
+src/main/resources/assets/carpet-29-addition/scarpet/scarpet脚本注意事项.md
 .workbuddy
 .scarpet-src
 .tmp-src
