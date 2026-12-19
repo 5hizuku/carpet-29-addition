@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import static Carpet29Addition.RegistrationRules.glowstoneLightUpSigns;
+import static Carpet29Addition.RegistrationRules.glowstoneDustLightUpSigns;
 
 @Mixin(SignBlock.class)
 public class GlowstoneLightUpSignsMixin implements SignApplicator
@@ -46,7 +46,7 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
             )
     {
         //这五句判断合起来会被编译器误判恒为true，所以我就全分开写了
-        if (!glowstoneLightUpSigns) return;
+        if (!glowstoneDustLightUpSigns) return;
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!(level.getBlockEntity(pos) instanceof SignBlockEntity sign)) return;
         if (sign.isWaxed()) return;
@@ -72,7 +72,7 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
                 itemStack.consume(1, player);
                 cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
             }
-            else cir.setReturnValue(InteractionResult.TRY_WITH_EMPTY_HAND);// ← 第二次点击的结果
+            else cir.setReturnValue(InteractionResult.TRY_WITH_EMPTY_HAND);//第二次点击的结果
         }
     }
     //? if>=26.3{
