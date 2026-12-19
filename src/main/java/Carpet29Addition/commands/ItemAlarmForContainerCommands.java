@@ -34,7 +34,11 @@ import java.util.UUID;
 
 import static Carpet29Addition.RegistrationRules.itemAlarmForContainer;
 import static carpet.script.value.NBTSerializableValue.getInventoryAt;
+//? if < 26.4{
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
+//?}else{
+/*import static net.minecraft.commands.arguments.IntegerArgument.integer;
+*///?}
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -312,9 +316,9 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
                 .then(argument("blockPos", BlockPosArgument.blockPos())
                         //? if < 26.4{
                         .then(argument("item", ItemArgument.item(context))
-                                //? }else{
-                                /*.then(argument("item", ItemArgument.item())
-                                *///? }
+                        //? }else{
+                        /*.then(argument("item", ItemArgument.item())
+                        *///? }
                                 .then(argument("capacity", integer(1))
                                         .executes(c ->
                                                 notEqual(c.getSource(),
