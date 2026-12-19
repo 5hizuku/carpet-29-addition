@@ -13,6 +13,9 @@
     //? if >= 26.4{
     "SnowGolemShootIceBallsMixin",
     //? }
+    //? if < 26.3{
+    "CorrectMiningFatigue3Mixin",
+    //? }
   ],
   "injectors":{"defaultRequire":1},
   "overwrites":{"requireAnnotations": true}
