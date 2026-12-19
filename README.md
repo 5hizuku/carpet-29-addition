@@ -43,16 +43,16 @@
   - *注意事项：当前脚本代码不完整，没有关闭警报的功能，因此使用结束后一定要手动触发警报，否则不会关闭！*
   - 功能：容器中的某个物品达到特定条件即触发报警
   - 指令：
-    - 黑名单模式：`/item_alarm_for_container blacklist <方块坐标> <物品>` -> 容器进入指定的物品即报警
-    - 白名单模式：`/item_alarm_for_container whitelist <方块坐标> <物品>` -> 容器进入非指定的物品即报警
+    - 黑名单模式：`/itemAlarmForContainer blacklist <方块坐标> <物品>` -> 容器进入指定的物品即报警
+    - 白名单模式：`/itemAlarmForContainer whitelist <方块坐标> <物品>` -> 容器进入非指定的物品即报警
     - 数量检测模式：容器中某个物品数量达到特定条件即报警
-      - 大于： `/item_alarm_for_container capacity <方块坐标> <物品> greater <数量>` -> 容器内指定物品总数大于指定数量即报警
-      - 小于：`/item_alarm_for_container capacity <方块坐标> <物品> less <数量>` -> 小于指定数量即报警
-      - 等于：`/item_alarm_for_container capacity <方块坐标> <物品> is <数量> ->` 等于指定数量即报警
-      - 不等于：`/item_alarm_for_container capacity <方块坐标> <物品> not <数量>` -> 不等于指定数量即报警
+      - 大于： `/itemAlarmForContainer greater <方块坐标> <物品> <数量>` -> 容器内指定物品总数大于指定数量即报警
+      - 小于：`/itemAlarmForContainer less <方块坐标> <物品> <数量>` -> 小于指定数量即报警
+      - 等于：`/itemAlarmForContainer equal <方块坐标> <物品> <数量> ->` 等于指定数量即报警
+      - 不等于：`/itemAlarmForContainer notEqual <方块坐标> <物品> <数量>` -> 不等于指定数量即报警
     - 检测周期
-      - 修改周期：`/item_alarm_for_container cycle <tick>` -> 将检测周期修改为指定值，单位gt
-      - 获取当前周期：`/item_alarm_for_container cycle` -> 获取当前检测周期
+      - 修改周期：`/itemAlarmForContainer cycle <tick>` -> 将检测周期修改为指定值，单位gt
+      - 获取当前周期：`/itemAlarmForContainer cycle` -> 获取当前检测周期
 - **打包机数量计算器（boxLoaderAmountCalculator）**
   - 分类：`29`、`储电`、`计算器`、`Scarpet脚本语言`
   - 默认值：`开启（true）`
