@@ -2,11 +2,13 @@ package Carpet29Addition.commands.validators;
 
 //? if >=26.4{
 /*import carpet.utils.CommandHelper;
-*///?}
+*///?}else{
+import net.minecraft.server.permissions.Permissions;
+//?}
 import net.minecraft.commands.CommandSourceStack;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
+
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -31,15 +33,7 @@ public class Requires
     public static Predicate<CommandSourceStack> booleanRulesAndOps(BooleanSupplier rule1, BooleanSupplier rule2)
     {
         //? if >= 26.4{
-        /*return CommandHelper.andRequirements
-                (
-                        CommandHelper.requireCondition(rule1),
-                        CommandHelper.andRequirements
-                                (
-                                        CommandHelper.requireCondition(rule2),
-                                        CommandHelper.commandPermission(() -> "ops")
-                                )
-                );
+        /*return CommandHelper.andRequirements(CommandHelper.requireCondition(rule1),CommandHelper.andRequirements(CommandHelper.requireCondition(rule2), CommandHelper.commandPermission(() -> "ops")));
         *///?}else{
         return c -> rule1.getAsBoolean() && rule2.getAsBoolean()
                 && c.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
