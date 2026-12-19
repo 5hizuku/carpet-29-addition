@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -29,11 +30,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 import static Carpet29Addition.RegistrationRules.itemAlarmForContainer;
 import static carpet.script.value.NBTSerializableValue.getInventoryAt;
+import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -43,13 +44,13 @@ import static net.minecraft.commands.Commands.literal;
 //           白名单模式：容器进入非指定的物品即报警
 //                      /itemAlarmForContainer whitelist <pos> <item>
 //           数量检测模式：再细分四个模式，一个等于指定数量则报警，一个不等于指定数量则报警，一个大于指定数量则报警，一个小于指定数量则报警
-//                      /itemAlarmForContainer capacity <pos> <item> <mode> <capacity>
+//                      /itemAlarmForContainer <capacityMode> <pos> <item>  <capacity>
 //           周期：修改与获取当前检测周期
 //                 修改周期：
 //                      /itemAlarmForContainer cycle <tick>
 //                 获取当前周期：
 //                      /itemAlarmForContainer cycle
-//           停止：停止所有检测
+//           停止：停止检测
 //                      /itemAlarmForContainer stop
 //           状态：获取当前检测状态
 //                      /itemAlarmForContainer list
@@ -63,9 +64,9 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         private BlockPos pos;//检测的容器的坐标
         private Identifier itemId;//指令输入的物品，例如白色混凝土->white_concrete
         private int capacity;//数量模式的数量阈值
-        public int cycle = 8;//指令输入的周期，默认1gt
+        public int cycle = 1;//指令输入的周期，默认1gt
         private int offset;//检测周期的偏移值
-        private float startTick;//报警器启动的tick
+        private float startTick;//报警器启动的gametick
         private boolean stop;//true时关闭
         public Alarm(){}
         public void setBlacklist(UUID playerUUID, Level level, BlockPos pos, ItemInput itemId, long startTick)
@@ -133,77 +134,93 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.capacity = capacity;
         }
         public void modifyCycle(int cycle){this.cycle = cycle;}
-        public void stop()
-        {
-            finish();
-            int modeValue = runningAlarm.get(playerUUID).mode - 1;
-            BlockPos pos = this.pos;
-            CommandSourceStack source = Objects.requireNonNull(Objects.requireNonNull(this.level.getServer()).getPlayerList().getPlayer(this.playerUUID)).createCommandSourceStack();
-            if(modeValue >= 0 && modeValue <= 5){source.sendSuccess(() -> Messenger.c("y 你设置的位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的" + modeNames[modeValue] + "的警报已停止！"), false);}
-            else{source.sendSuccess(() -> Messenger.c("y 你设置的位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的警报（未知模式）已停止！"), false);}
-        }
-        public void finish()
+        public void stop()//检测到意外终止时
         {
             this.stop = true;
-            CommandSourceStack source = Objects.requireNonNull(Objects.requireNonNull(this.level.getServer()).getPlayerList().getPlayer(this.playerUUID)).createCommandSourceStack();
-            source.sendSuccess(() -> Messenger.c("r 警报已停止！"), false);
+            int modeValue = runningAlarm.get(this.playerUUID).mode - 1;
+            MinecraftServer server = this.level.getServer();
+            assert server != null;//正常这个永远不会触发空指针
+            PlayerList playerList = server.getPlayerList();
+            ServerPlayer player = playerList.getPlayer(playerUUID);
+            if(player == null) return;
+            if(modeValue >= 0 && modeValue <= 5){player.sendSystemMessage(Messenger.c("y 你设置的位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的" + "的警报（" + modeNames[modeValue] + "）已意外终止！"));}
+            else{player.sendSystemMessage(Messenger.c("y 你设置的位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的警报（未知模式）已意外终止！"));}
         }
-    }
+        public void finish()//检测到触发警报时
+        {
+            this.stop = true;
+        }
 
+    }
     public static final Map<UUID, Alarm> runningAlarm = new HashMap<>();
+
     public static void onTick(MinecraftServer server)
     {
         if(!itemAlarmForContainer)return;
-        runningAlarm.forEach((uuid, alarm) -> check(alarm));
+        runningAlarm.forEach((uuid, alarm) ->
+        {
+            try{check(alarm);}
+            catch(CommandSyntaxException e){throw new RuntimeException(e);}
+        });
         runningAlarm.entrySet().removeIf(entry -> entry.getValue().stop);
     }
-    private static void check(Alarm alarm)
-    {
-        if((alarm.level.getGameTime() - alarm.offset) % alarm.cycle != 0)return;
-        if(!(alarm.level.getBlockEntity(alarm.pos) instanceof Container))
-        {
+    private static void check(Alarm alarm) throws CommandSyntaxException {
+        if ((alarm.level.getGameTime() - alarm.offset) % alarm.cycle != 0) return;
+        if (!(alarm.level.getBlockEntity(alarm.pos) instanceof Container)) {
             alarm.stop();
             return;
         }
         Container container = getInventoryAt((ServerLevel) alarm.level, alarm.pos);//双箱也能正常检测另一个箱子
-        //CommandSourceStack source = Objects.requireNonNull(Objects.requireNonNull(alarm.level.getServer()).getPlayerList().getPlayer(alarm.playerUUID)).createCommandSourceStack();
-        //source.sendSuccess(() -> Messenger.c("w " + alarm.level.getGameTime()), false);检测这套周期检测是否正常
-        for(ItemStack slot : container)
+        int total = 0;
+        boolean isTriggered = false;
+        ItemStack keyItem = null;
+        for (ItemStack slot : container) {
+            if (slot.isEmpty()) continue;
+            boolean isKeyItem = BuiltInRegistries.ITEM.getKey(slot.getItem()).equals(alarm.itemId);
+            if (alarm.mode == 1 && isKeyItem || alarm.mode == 2 && !isKeyItem)//黑名单模式
+            {
+                alarm.finish();
+                isTriggered = true;
+                keyItem = slot;
+//              player.sendSystemMessage(Messenger.c("y 该容器进入了" + (alarm.mode == 1 ? "黑名单" : "白名单以外的") + "物品[" + slot.getHoverName().getString() + "]！" ));
+
+            } else if (isKeyItem) total += slot.getCount();//容量模式
+        }
+        if (isTriggered || alarm.mode == 3 && total > alarm.capacity || alarm.mode == 4 && total < alarm.capacity || alarm.mode == 5 && total == alarm.capacity || alarm.mode == 6 && total != alarm.capacity)//大于模式
         {
-            if(slot.isEmpty())continue;
-            if(alarm.mode == 1 && BuiltInRegistries.ITEM.getKey(slot.getItem()).equals(alarm.itemId))//黑名单模式
+            alarm.finish();
+            MinecraftServer server = alarm.level.getServer();
+            assert server != null;//正常这个永远不会触发空指针
+            ServerPlayer player = server.getPlayerList().getPlayer(alarm.playerUUID);
+            if (player != null)
             {
-                alarm.finish();
-                CommandSourceStack source = Objects.requireNonNull(Objects.requireNonNull(alarm.level.getServer()).getPlayerList().getPlayer(alarm.playerUUID)).createCommandSourceStack();
-                ItemStack itemStack = new ItemStack(BuiltInRegistries.ITEM.getValue(alarm.itemId));
-                source.sendSuccess(() -> Messenger.c(
-                        "y 在第" + alarm.level.getGameTime() + "个游戏刻，位于[" + alarm.pos.getX() + "," + alarm.pos.getY() + "," + alarm.pos.getZ() + "]的容器中进入了黑名单物品[" + itemStack.getHoverName().getString() + "]")
-                        ,false);
-                return;
-
+                player.sendSystemMessage(Messenger.c("y 你设置的位于[" + alarm.pos.getX() + "," + alarm.pos.getY() + "," + alarm.pos.getZ() + "]的" + "的警报（" + modeNames[alarm.mode - 1] + "）已触发！"));
+                switch (alarm.mode)
+                {
+                    case 1:
+                        assert keyItem != null;
+                        player.sendSystemMessage(Messenger.c("y 该容器进入了黑名单物品[" + keyItem.getHoverName().getString() + "]！"));
+                        break;
+                    case 2:
+                        assert keyItem != null;
+                        player.sendSystemMessage(Messenger.c("y 该容器进入了白名单以外的物品[" + keyItem.getHoverName().getString() + "]！"));
+                        break;
+                    case 3:
+                        player.sendSystemMessage(Messenger.c("y 该容器的内" + new ItemStack(BuiltInRegistries.ITEM.getValue(alarm.itemId)).getHoverName().getString() + "的数量大于[" + alarm.capacity + "]！"));
+                        break;
+                    case 4:
+                        player.sendSystemMessage(Messenger.c("y 该容器的内" + new ItemStack(BuiltInRegistries.ITEM.getValue(alarm.itemId)).getHoverName().getString() + "的数量小于[" + alarm.capacity + "]！"));
+                        break;
+                    case 5:
+                        player.sendSystemMessage(Messenger.c("y 该容器的内" + new ItemStack(BuiltInRegistries.ITEM.getValue(alarm.itemId)).getHoverName().getString() + "的数量等于[" + alarm.capacity + "]！"));
+                        break;
+                    case 6:
+                        player.sendSystemMessage(Messenger.c("y 该容器的内" + new ItemStack(BuiltInRegistries.ITEM.getValue(alarm.itemId)).getHoverName().getString() + "的数量不等于[" + alarm.capacity + "]！"));
+                        break;
+                }
             }
-            else if(alarm.mode == 2 && !BuiltInRegistries.ITEM.getKey(slot.getItem()).equals(alarm.itemId))//白名单模式
-            {
-                alarm.finish();
-                CommandSourceStack source = Objects.requireNonNull(Objects.requireNonNull(alarm.level.getServer()).getPlayerList().getPlayer(alarm.playerUUID)).createCommandSourceStack();
-                source.sendSuccess(() -> Messenger.c(
-                        "y 在第" + alarm.level.getGameTime() + "个游戏刻，位于[" + alarm.pos.getX() + "," + alarm.pos.getY() + "," + alarm.pos.getZ() + "]的容器中进入了白名单以外的物品[" + slot.getHoverName().getString() + "]")
-                        ,false);
-                return;
-
-            }
-            else//容量模式
-            {
-                //大于模式
-
-            }
-
-
-
-
         }
     }
-
     @Override
     public void register(CommandDispatcher<CommandSourceStack> dispatcher){}
 
@@ -239,6 +256,69 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
                                         whitelist(c.getSource(),
                                                 BlockPosArgument.getLoadedBlockPos(c, "blockPos"),
                                                 c.getArgument("item", ItemInput.class))))));
+        //大于模式 /itemAlarmForContainer greater <pos> <item> <capacity>
+        itemAlarmForContainerCommands.then(literal("greater")
+                .then(argument("blockPos", BlockPosArgument.blockPos())
+                        //? if < 26.4{
+                        .then(argument("item", ItemArgument.item(context))
+                                //? }else{
+                                /*.then(argument("item", ItemArgument.item())
+                                *///? }
+                                .then(argument("capacity", integer(1))
+                                        .executes(c ->
+                                                greater(c.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(c, "blockPos"),
+                                                c.getArgument("item", ItemInput.class),
+                                                c.getArgument("capacity", Integer.class)))))));
+        //小于模式
+        itemAlarmForContainerCommands.then(literal("less")
+                .then(argument("blockPos", BlockPosArgument.blockPos())
+                        //? if < 26.4{
+                        .then(argument("item", ItemArgument.item(context))
+                                //? }else{
+                                /*.then(argument("item", ItemArgument.item())
+                                *///? }
+                                .then(argument("capacity", integer(1))
+                                        .executes(c ->
+                                                less(c.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(c, "blockPos"),
+                                                c.getArgument("item", ItemInput.class),
+                                                c.getArgument("capacity", Integer.class)))))));
+        //等于模式
+        itemAlarmForContainerCommands.then(literal("equal")
+                .then(argument("blockPos", BlockPosArgument.blockPos())
+                        //? if < 26.4{
+                        .then(argument("item", ItemArgument.item(context))
+                                //? }else{
+                                /*.then(argument("item", ItemArgument.item())
+                                *///? }
+                                .then(argument("capacity", integer(1))
+                                        .executes(c ->
+                                                equal(c.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(c, "blockPos"),
+                                                c.getArgument("item", ItemInput.class),
+                                                c.getArgument("capacity", Integer.class)))))));
+        //不等于模式
+        itemAlarmForContainerCommands.then(literal("notEqual")
+                .then(argument("blockPos", BlockPosArgument.blockPos())
+                        //? if < 26.4{
+                        .then(argument("item", ItemArgument.item(context))
+                                //? }else{
+                                /*.then(argument("item", ItemArgument.item())
+                                *///? }
+                                .then(argument("capacity", integer(1))
+                                        .executes(c ->
+                                                notEqual(c.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(c, "blockPos"),
+                                                c.getArgument("item", ItemInput.class),
+                                                c.getArgument("capacity", Integer.class)))))));
+        //获取检测周期和修改检测周期
+        itemAlarmForContainerCommands.then(literal("cycle")
+                .executes(c -> getCycle(c.getSource()))
+                .then(argument("cycle", integer(1))
+                        .executes(c ->
+                                modifyCycle(c.getSource(), c.getArgument("cycle", Integer.class))))
+        );
         dispatcher.register(itemAlarmForContainerCommands);
     }
     //无容器提示
@@ -246,6 +326,8 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             "仅玩家可使用该指令！"));
     private static final SimpleCommandExceptionType noContainerExceptionType = new SimpleCommandExceptionType(Component.literal(
             "当前坐标的方块不是容器或容器已被破坏，请重新输入指令"));
+    private static final SimpleCommandExceptionType noAlarmExceptionType = new SimpleCommandExceptionType(Component.literal(
+            "当前容器未设置报警器！"));
     private static final String[] modeNames = {"黑名单模式", "白名单模式", "大于模式", "小于模式", "等于模式", "不等于模式"};
     public ServerPlayer isContainerAndFromPlayer(CommandSourceStack source, BlockPos pos) throws CommandSyntaxException
     {
@@ -268,7 +350,6 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
     }
     public int blacklist(CommandSourceStack source, BlockPos pos, ItemInput itemId) throws CommandSyntaxException
     {
-
         UUID playerUUDI = isContainerAndFromPlayer(source, pos).getUUID();
         Level level = source.getLevel();
         Alarm alarm = new Alarm();
@@ -302,6 +383,71 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         Alarm alarm = new Alarm();
         alarm.setGreater(playerUUDI, level, pos, itemId, level.getGameTime(), capacity);
         runningAlarm.put(playerUUDI, alarm);
+        source.sendSuccess(() ->
+        {
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量不得大于" + capacity + "！");}
+            catch(CommandSyntaxException e){throw new RuntimeException(e);}
+        }, false);
+        return 1;
+    }
+    public int less(CommandSourceStack source, BlockPos pos, ItemInput itemId, int capacity) throws CommandSyntaxException
+    {
+        UUID playerUUDI = isContainerAndFromPlayer(source, pos).getUUID();
+        Level level = source.getLevel();
+        Alarm alarm = new Alarm();
+        alarm.setLess(playerUUDI, level, pos, itemId, level.getGameTime(), capacity);
+        runningAlarm.put(playerUUDI, alarm);
+        source.sendSuccess(() ->
+        {
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量不得小于" + capacity + "！");}
+            catch(CommandSyntaxException e){throw new RuntimeException(e);}
+        }, false);
+        return 1;
+    }
+    public int equal(CommandSourceStack source, BlockPos pos, ItemInput itemId, int capacity) throws CommandSyntaxException
+    {
+        UUID playerUUDI = isContainerAndFromPlayer(source, pos).getUUID();
+        Level level = source.getLevel();
+        Alarm alarm = new Alarm();
+        alarm.setEqual(playerUUDI, level, pos, itemId, level.getGameTime(), capacity);
+        runningAlarm.put(playerUUDI, alarm);
+        source.sendSuccess(() ->
+        {
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量必须等于" + capacity + "！");}
+            catch(CommandSyntaxException e){throw new RuntimeException(e);}
+        }, false);
+        return 1;
+    }
+    public int notEqual(CommandSourceStack source, BlockPos pos, ItemInput itemId, int capacity) throws CommandSyntaxException
+    {
+        UUID playerUUDI = isContainerAndFromPlayer(source, pos).getUUID();
+        Level level = source.getLevel();
+        Alarm alarm = new Alarm();
+        alarm.setNotEqual(playerUUDI, level, pos, itemId, level.getGameTime(), capacity);
+        runningAlarm.put(playerUUDI, alarm);
+        source.sendSuccess(() ->
+        {
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量不得等于" + capacity + "！");}
+            catch(CommandSyntaxException e){throw new RuntimeException(e);}
+        }, false);
+        return 1;
+    }
+    public int getCycle(CommandSourceStack source)  throws CommandSyntaxException
+    {
+        ServerPlayer player = source.getPlayer();
+        if (player == null)throw noPlayerExceptionType.create();
+        if(!runningAlarm.containsKey(player.getUUID()))throw noAlarmExceptionType.create();
+        int cycle = runningAlarm.get(player.getUUID()).cycle;
+        source.sendSuccess(() -> Messenger.c("c 当前周期为" + cycle +"gt"),false);
+        return 1;
+    }
+    public int modifyCycle(CommandSourceStack source, int cycle) throws CommandSyntaxException
+    {
+        ServerPlayer player = source.getPlayer();
+        if (player == null)throw noPlayerExceptionType.create();
+        if(!runningAlarm.containsKey(player.getUUID()))throw noAlarmExceptionType.create();
+        runningAlarm.get(player.getUUID()).cycle = cycle;
+        source.sendSuccess(() -> Messenger.c("c 周期已设置为" + cycle +"gt"),false);
         return 1;
     }
 }
