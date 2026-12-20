@@ -27,7 +27,10 @@ body:
     attributes:
       label: 复现步骤
       description: 请详细描述复现此bug的步骤
-      placeholder: 1.\n2.\n3.
+      placeholder:
+        1.……
+        2.……
+        3.……
     validations:
       required: true
 
