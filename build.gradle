@@ -126,7 +126,15 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation "carpet:fabric-carpet:${project.carpet_version}"
+    // carpet：默认走 masa maven 的 carpet_version；
+    // 若该版本在 gradle.properties 里写了 carpet_modrinth_version，则改走 Modrinth Maven 的作者发布
+    // （坐标 maven.modrinth:carpet:<version_number>，如 26.4.1 = fabric-carpet-26.4.1+v261219）
+    def carpetModrinthVersion = project.findProperty("carpet_modrinth_version")
+    if (carpetModrinthVersion) {
+        implementation "maven.modrinth:carpet:${carpetModrinthVersion}"
+    } else {
+        implementation "carpet:fabric-carpet:${project.carpet_version}"
+    }
 
     compileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
     compileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
