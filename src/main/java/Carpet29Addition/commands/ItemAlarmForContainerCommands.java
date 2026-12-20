@@ -366,9 +366,10 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
     {
         if(source.getPlayer() == null)throw noPlayerExceptionType.create();
         UUID playerUUID = source.getPlayer().getUUID();
-        BlockPos pos = runningAlarm.get(playerUUID).pos;
-        int modeValue = runningAlarm.get(playerUUID).mode - 1;
-        runningAlarm.get(playerUUID).stop();
+        Alarm alarmTask = runningAlarm.get(playerUUID);
+        if(alarmTask == null)throw noAlarmExceptionType.create();
+        BlockPos pos = alarmTask.pos;
+        alarmTask.stop();
         return 1;
     }
     public int blacklist(CommandSourceStack source, BlockPos pos, ItemInput itemId) throws CommandSyntaxException
