@@ -28,9 +28,9 @@ body:
       label: 复现步骤
       description: 请详细描述复现此bug的步骤
       placeholder:
-        1. ……
-        2. ……
-        3. ……
+        1. …… \
+        2. …… \
+        3. …… \
     validations:
       required: true
 
@@ -39,6 +39,7 @@ body:
     attributes:
       label: 预期行为
       description: 他原本应该是怎样的
+      placeholder: 本应该……
     validations:
       required: false
 
@@ -47,6 +48,7 @@ body:
     attributes:
       label: 实际行为
       description: 实际上遇到bug时发生的
+      placeholder: 但实际上发生的是……
     validations:
       required: false
 
@@ -81,7 +83,7 @@ body:
     id: logs
     attributes:
       label: 出现bug时的日志
-      description: 崩溃时必填。请将日志上传至https://mclo.gs/ 或直接将崩溃报告拖拽至此处，不要直接复制到输入框中
+      description: 崩溃时必填。请将日志上传至https://mclo.gs/ 或直接将崩溃报告（别传压缩包）拖拽至此处，不要直接复制到输入框中
       placeholder: 在此上传日志
     validations:
       required: false
