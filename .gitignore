@@ -15,6 +15,7 @@ src/main/resources/assets/carpet-29-addition/scarpet/scarpet脚本注意事项.m
 .scarpet-src
 .tmp-src
 .vscode
+.run
 # IntelliJ
 out/
 .idea
