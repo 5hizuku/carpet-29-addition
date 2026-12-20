@@ -1,0 +1,48 @@
+name: 反馈bug
+description: 规则失效、崩溃等任何异常都在反馈
+labels: [bug]
+body:
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: 反馈前检查
+      description: 请仔细阅读下列的要求项，并在确认后勾选
+      options:
+        - label: 我已将模组更新至最新的release
+          required: true
+        - label: 我已搜索现有的bug反馈，这不是重复提交
+          required: true
+
+  - type: textarea
+    id: bug_description
+    attributes:
+      label: bug 描述
+      description: 请用准确精炼的语言描述你遇到的问题，最好是附上视频或者截图
+      placedholder: 你可以直接往输入框粘贴或者拖入图片和视频
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps_to_reproduce
+    attributes:
+      label: 复现步骤
+      description: 请详细描述复现此bug的步骤
+      placedholder: 你可以直接往输入框粘贴或者拖入图片和视频
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: 预期行为
+      description: 他原本应该是怎样的
+    validations:
+      required: false
+
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: 实际行为
+      description: 实际上遇到bug时发生的
+    validations:
+      required: false
