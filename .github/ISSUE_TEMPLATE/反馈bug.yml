@@ -77,7 +77,7 @@ body:
     id: logs
     attributes:
       label: 出现bug时的日志
-      description: 崩溃时必填。请将日志上传至https://mclo.gs/或直接将崩溃报告拖拽至此处，不要直接复制到输入框中
+      description: 崩溃时必填。请将日志上传至https://mclo.gs/ 或直接将崩溃报告拖拽至此处，不要直接复制到输入框中
       placeholder: 在此上传日志
     validations:
       required: false
