@@ -45,93 +45,93 @@ public class RegistrationRules
         }
     }
 
-    //金锭效率计算器
+    //1.金锭效率计算器
     @Rule(
             categories = {"29", STORAGE_TECH, CALCULATOR, SCARPET},
             appSource = "gold_amount_calculator_for_piglin"
          )
     public static boolean goldAmountCalculatorForPiglin = true; // 默认开启
 
-    //猪灵交易效率计算器
+    //2.猪灵交易效率计算器
     @Rule(
             categories = {"29", STORAGE_TECH, CALCULATOR, SCARPET},
             appSource = "piglin_trade_efficiency_calculator"
          )
     public static boolean piglinTradeEfficiencyCalculator = true; // 默认开启
 
-    //容器进脏报警器
+    //3.容器进脏报警器
     @Rule(categories = {"29", STORAGE_TECH, CREATIVE})
     public static boolean itemAlarmForContainer = false; // 默认关闭
 
-    //打包机数量计算器
+    //4.打包机数量计算器
     @Rule(
             categories = {"29", STORAGE_TECH, CALCULATOR, SCARPET},
             appSource = "box_loader_amount_calculator"
          )
     public static boolean boxLoaderAmountCalculator = true;
 
-    //漏斗计数器计算打包机数量
+    //5.漏斗计数器计算打包机数量
     @Rule(categories = {"29", STORAGE_TECH, CREATIVE, FEATURE})
     public static boolean hopperCounterCalculateBoxLoader = false;
 
-    //铲子右键土径变成泥土
+    //6.铲子右键土径变成泥土
     @Rule(categories = {"29", SURVIVAL, FEATURE})
     public static boolean shovelRightClickToDirt = false;
 
-    //右键切换珊瑚类死活
+    //7.右键切换珊瑚类死活
     @Rule(categories = {"29", CREATIVE, FEATURE})
     public static boolean switchBetweenLiveAndDeadCorals = false;
 
-    //右键切换珊瑚类死活报警器
+    //8.右键切换珊瑚类死活报警器
     @Rule(categories = {"29", CREATIVE, FEATURE})
     public static boolean switchBetweenLiveAndDeadCoralsAlarm = true;
 
-    //输入间隔遍历器
+    //9.输入间隔遍历器
     @Rule(categories = {"29", CREATIVE, FEATURE, STORAGE_TECH})
     public static boolean inputIntervalIterator = false;
 
-    //雪傀儡免疫融化
+    //10.雪傀儡免疫融化
     @Rule(categories = {"29", FEATURE})
     public static boolean snowGolemImmuneMelting = false;
 
-    //容器容量计算器
+    //11.容器容量计算器
     @Rule(categories = {"29", STORAGE_TECH, CALCULATOR})
     public static boolean containerCapacityCalculator = true;
 
-    //TNT不会被其他TNT引燃
+    //12.TNT不会被其他TNT引燃
     @Rule(categories = {"29", FEATURE})
     public static boolean tntImmuneToOtherTntIgnition = false;
 
-    //幻翼忽略玩家
+    //13.幻翼忽略玩家
     @Rule(categories = {"29", FEATURE})
     public static boolean phantomIgnorePlayer = false;
 
-    //漏斗计数器统计潜影盒类型
+    //14.漏斗计数器统计潜影盒类型
     @Rule(categories = {"29", FEATURE, STORAGE_TECH})
     public static boolean hopperCounterParseBoxType = false;
 
-    //安全的TNT硫方怪
+    //15.安全的TNT硫方怪
     //? if >=26.2{
     @Rule(categories = {"29", FEATURE})
     public static boolean safeTntSulfurCube = false;
     //?}
-    //诸葛连弩
+    //16.诸葛连弩
     @Rule(categories = {"29", FEATURE})
     public static boolean ZhugeCrossbow = false;
 
-    //宝库无冷却
+    //17.宝库无冷却
     @Rule(categories = {"29", FEATURE})
     public static boolean vaultNoCooldown = false;
 
-    //开启宝库不消耗钥匙
+    //18.开启宝库不消耗钥匙
     @Rule(categories = {"29", FEATURE})
     public static boolean noTrialKeyConsumption = false;
 
-    //无害的掠夺者
+    //19.无害的掠夺者
     @Rule(categories = {"29", FEATURE})
     public static boolean harmlessPillagers = false;
 
-    //假人默认游戏模式
+    //20.假人默认游戏模式
     @Rule(
             categories = {"29", FEATURE},
             options ={"false","survival","creative","adventure","spectator"}
@@ -139,29 +139,29 @@ public class RegistrationRules
          )
     public static String botGameMode = "false";
 
-    //大宗物品计数器
+    //21.大宗物品计数器
     @Rule(categories = {"29", STORAGE_TECH})
     public static boolean bulkItemCounter = true;
 
-    //漏斗速测速器
+    //22.漏斗速测速器
     @Rule(categories = {"29", STORAGE_TECH, CALCULATOR})
     public static boolean hopperSpeedSpeedometer = true;
 
-    //斧头告示牌去蜡
+    //23.斧头告示牌去蜡
     @Rule(categories = {"29", FEATURE})
     public static boolean axeRemoveWaxFromSign = false;
 
-    //斧头告示牌去蜡消耗耐久
+    //24.斧头告示牌去蜡消耗耐久
     @Rule(categories = {"29", FEATURE})
     public static boolean axeRemoveWaxFromSignConsumesDurability = true;
 
-    //发射器使用打火石失败不消耗耐久
+    //25.发射器使用打火石失败不消耗耐久
     //? if >=26.2 <26.4{
     @Rule(categories = {"29", BUGFIX})
     public static boolean dispenserFlintAndSteelFailKeepDurability = true;
     //?}
 
-    //荧石粉点亮告示牌
+    //26.荧石粉点亮告示牌
     @Rule(categories = {"29", FEATURE})
     public static boolean glowstoneDustLightUpSigns = false;
 
@@ -172,28 +172,28 @@ public class RegistrationRules
      * 2.给规则加上validators = {ReloadRecipeOnChange.class}
      * 3.合成配方的json文件里要带上"gate" : "规则名",
      */
-    //可拆解冰块
+    //27.可拆解冰块
     @Rule(
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
     public static boolean iceBreakdown = false;
 
-    //有用的树脂团
+    //28.有用的树脂团
     @Rule(
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
     public static boolean usefulResinClump = false;
     //? if>=26.4{
-    /*//冰锥合成冰块
+    /*//29.冰锥合成冰块
     @Rule(
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
          )
     public static boolean iciclesCraftIntoIce = false;
 
-    //冰锥合成冰晶
+    //30.冰锥合成冰晶
     @Rule(
             categories = {"29", FEATURE},
             validators = {ReloadRecipeOnChange.class}
@@ -201,21 +201,21 @@ public class RegistrationRules
     public static boolean iciclesCraftIntoIceCrystal = false;
     *///?}
 
-    //禁用首领僵尸
+    //31.禁用首领僵尸
     @Rule(categories = {"29", FEATURE})
     public static boolean disableLeaderZombie = false;
 
-    //雪人发射冰球
+    //32.雪人发射冰球
     //? if >=26.4{
     /*@Rule(categories = {"29", FEATURE})
     public static boolean snowGolemShootIceBalls = false;
     *///?}
 
-    //投影堆叠粘贴
+    //33.投影堆叠粘贴
     @Rule(categories = {"29", FEATURE, CREATIVE, CLIENT})
     public static boolean litematicaPasteStackably = false;
 
-    //正确的挖掘疲劳3
+    //34.正确的挖掘疲劳3
     //? if <26.3{
     /*@Rule(categories = {"29", BUGFIX})
     public static boolean correctMiningFatigue3 = true;
