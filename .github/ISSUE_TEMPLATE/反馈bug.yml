@@ -68,7 +68,7 @@ body:
       description: 出现此bug的模组版本
       placeholder: 例如v1.0.7、最新版本等
     validations:
-      required: false
+      required: true
 
   - type: input
     id: incompatible_mod
@@ -85,5 +85,14 @@ body:
       label: 出现bug时的日志
       description: 崩溃时必填。请将日志上传至https://mclo.gs/ 或直接将崩溃报告（别传压缩包）拖拽至此处，不要直接复制到输入框中
       placeholder: 在此上传日志
+    validations:
+      required: false
+
+  - type: textarea
+    id: other_information
+    attributes:
+      label: 补充信息
+      description: 在此补充其他信息
+      placeholder: 例如概率崩溃、是否在单人模式下发生等
     validations:
       required: false
