@@ -341,7 +341,7 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
     private static final SimpleCommandExceptionType noContainerExceptionType = new SimpleCommandExceptionType(Component.literal(
             "当前坐标的方块不是容器或容器已被破坏，请重新输入指令"));
     private static final SimpleCommandExceptionType noAlarmExceptionType = new SimpleCommandExceptionType(Component.literal(
-            "当前容器未设置报警器！"));
+            "当前未设置报警器！"));
     private static final SimpleCommandExceptionType duplicateAlarmExceptionType = new SimpleCommandExceptionType(Component.literal(
             "请勿重复设置报警器！"));
     private static final String[] modeNames = {"黑名单模式", "白名单模式", "大于模式", "小于模式", "等于模式", "不等于模式"};
