@@ -228,4 +228,8 @@ public class RegistrationRules
     //36.修复漏斗吸取范围 10^7容差
     @Rule(categories = {"29", STORAGE_TECH, BUGFIX})
     public static boolean fixHopperAbsorbRange = true;
+
+    //37.修复水流推动掉落物范围
+    @Rule(categories = {"29", STORAGE_TECH, BUGFIX})
+    public static boolean fixWaterPushRange = true;
 }
