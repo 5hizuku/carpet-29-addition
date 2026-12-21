@@ -226,6 +226,6 @@ public class RegistrationRules
     public static boolean boxLoaderEfficiencyCalculator = true;
 
     //36.修复漏斗吸取范围 10^7容差
-    @Rule(categories = {"29", BUGFIX})
+    @Rule(categories = {"29", STORAGE_TECH, BUGFIX})
     public static boolean fixHopperAbsorbRange = true;
 }
