@@ -14,6 +14,12 @@ base {
 // Loom 在配置阶段需要 access widener 来拓宽方法访问权限（compileJava 在 processResources 之前）
 def mcVer = sc.current.version
 
+// Stonecutter 0.10 会预处理 .json5 资源（把不满足条件的行包成 /* */ 块注释），
+// 会和本文件 processResources 里的条件注释处理重复冲突；这里排除掉，仍由 processConditionalComments 统一处理
+stonecutter.files {
+    exclude "**/*.mixins.json5"
+}
+
 // 把 ">= 26.2<26.4" 之类的链式条件解析成布尔值。
 // 注意：标记行本身的写法要宽容——stonecutter 允许 "//? if"、"//?if"、"//? if >= 26.2"（操作符后有空格）、
 // "//?}"、"//? }"（收尾标记带空格），全部都要认，否则 skip 状态会溢出到文件末尾把内容吞掉。
@@ -162,7 +168,7 @@ tasks.named('processResources').configure {
         // 所有 mixin config 的 //? 条件注释：新增 config 自动纳入，不用再改这里
         // main / client 是两个源集，资源分别在 build/resources/main、build/resources/client
         ['main', 'client'].each { setName ->
-            fileTree("${buildDir}/resources/${setName}") { include "*.mixins.json" }.each { File f ->
+            fileTree("${buildDir}/resources/${setName}") { include "*.mixins.json", "*.mixins.json5" }.each { File f ->
                 if (f.text.contains("//?")) {
                     // 整块条件被跳过时会留下 "X",\n] 这种尾随逗号，严格 JSON 和 Mixin 都解析不了
                     f.text = processConditionalComments(f, mcVer).replaceAll(/,(\s*[\]}])/, '$1')
