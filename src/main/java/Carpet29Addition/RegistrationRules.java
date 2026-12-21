@@ -220,4 +220,8 @@ public class RegistrationRules
     /*@Rule(categories = {"29", BUGFIX})
     public static boolean correctMiningFatigue3 = true;
     *///?}
+
+    //35.打包机效率计算器
+    @Rule(categories = {"29", STORAGE_TECH, CALCULATOR})
+    public static boolean boxLoaderEfficiencyCalculator = true;
 }
