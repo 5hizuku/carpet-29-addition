@@ -56,7 +56,7 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
                             return f.endsWith(".sc") || f.endsWith(".scl");//sc.代表脚本文件，scl代表库文件
                         })
                         .forEach(p -> modules.add(Module.fromPath(p)));
-            } catch (IOException e){throw new RuntimeException("Failed to scan bundled scripts", e);}
+            } catch(IOException e){throw new RuntimeException("Failed to scan bundled scripts", e);}
         }
         return modules;
     }
@@ -95,9 +95,9 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
         */
         CarpetServer.settingsManager.registerRuleObserver((source, changedRule, userInput) ->
         {
-            if(!changedRule.categories().contains(BASE_CATEGORY)) return;//只关心本模组自己分类下的规则
+            if(!changedRule.categories().contains(BASE_CATEGORY))return;//只关心本模组自己分类下的规则
             MinecraftServer server = CarpetServer.minecraft_server;
-            if(server == null) return;//服务器还没起来
+            if(server == null)return;//服务器还没起来
             for(ServerPlayer player : server.getPlayerList().getPlayers())
                 server.getCommands().sendCommands(player);//重新按requires计算并下发指令树
         });
@@ -105,7 +105,7 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
     @Override
     public void onTick(MinecraftServer server)
     {
-        if (!server.tickRateManager().runsNormally())return;
+        if(!server.tickRateManager().runsNormally())return;
         ItemAlarmForContainerCommands.onTick(server);
     }
     @Override
