@@ -6,9 +6,7 @@ package Carpet29Addition.commands.validators;
 import net.minecraft.server.permissions.Permissions;
 //?}
 import net.minecraft.commands.CommandSourceStack;
-
 import net.minecraft.server.level.ServerPlayer;
-
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
