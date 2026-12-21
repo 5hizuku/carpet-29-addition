@@ -15,6 +15,7 @@
     "InputIntervalIteratorServerPlayerMixin",
     "NoTrialKeyConsumptionMixin",
     "PhantomIgnorePlayerMixin",
+    "SettingsManagerVersionMixin",
     "ShovelRightClickToDirtMixin",
     "SnowGolemImmuneMeltingMixin",
     "SwitchBetweenLiveAndDeadCoralsMixin",
