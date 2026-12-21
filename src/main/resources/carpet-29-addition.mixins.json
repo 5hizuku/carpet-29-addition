@@ -1,21 +1,22 @@
 {
-  "required":true,
-  "minVersion":"0.8",
-  "package":"Carpet29Addition.mixins",
-  "compatibilityLevel":"JAVA_25",
-  "mixins":[
+  "required": true,
+  "minVersion": "0.8",
+  "package": "Carpet29Addition.mixins",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
     "AxeRemoveWaxFromSignMixin",
     "BotGameModeMixin",
     "DisableLeaderZombieMixin",
+    "FixHopperAbsorbRangeMixin",
     "GamemodeCommandSyncMixin",
     "GlowstoneLightUpSignsMixin",
     "HarmlessPillagersMixin",
     "HopperCounterCalculateBoxLoaderMixin",
     "HopperCounterParseBoxTypeMixin",
     "InputIntervalIteratorServerPlayerMixin",
+    "ModVersionDisplayMixin",
     "NoTrialKeyConsumptionMixin",
     "PhantomIgnorePlayerMixin",
-    "ModVersionDisplayMixin",
     "ShovelRightClickToDirtMixin",
     "SnowGolemImmuneMeltingMixin",
     "SwitchBetweenLiveAndDeadCoralsMixin",
@@ -23,6 +24,9 @@
     "VaultNoCooldownVaultServerDataMixin",
     "ZhugeCrossbowMixin"
   ],
-  "injectors":{"defaultRequire":1},
-  "overwrites":{"requireAnnotations":true}
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true}
 }
