@@ -12,8 +12,8 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 
-//? if < 26.4{
 import static Carpet29Addition.RegistrationRules.boxLoaderEfficiencyCalculator;
+//? if < 26.4{
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 //?}else{
 /*import static net.minecraft.commands.arguments.IntegerArgument.integer;
