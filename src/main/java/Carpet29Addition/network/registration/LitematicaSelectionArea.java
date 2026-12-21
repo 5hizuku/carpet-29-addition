@@ -19,11 +19,12 @@ import net.minecraft.server.level.ServerPlayer;
 
 import org.jspecify.annotations.NonNull;
 
+import static Carpet29Addition.Carpet29AdditionServer.MOD_ID;
+
 //注册客户端给服务端传投影选区角点的网络包
 //实现 NetworkRegistrar后由NetworkLoader自动扫描注册，不用再手动调用 register()
 public class LitematicaSelectionArea implements NetworkRegistrar
 {
-    public static final String MOD_ID ="carpet-29-addition";//引入模组名，用于下面和包名拼一起防止包名重名
     public record PosPairPayload(String action, BlockPos pos1, BlockPos pos2) implements CustomPacketPayload
     {
         //编解码规则

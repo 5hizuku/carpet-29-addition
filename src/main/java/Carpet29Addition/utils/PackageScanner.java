@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import static Carpet29Addition.Carpet29AdditionServer.MOD_ID;
+
 /**
  * 通用包扫描器：把指定包（含子包）下所有顶层类（不含内部类/匿名类）的全限定名扫出来。
  * <p>
@@ -27,7 +29,6 @@ public final class PackageScanner
 {
     private static final Logger LOGGER = LoggerFactory.getLogger("carpet-29-addition");
 
-    private static final String MOD_ID = "carpet-29-addition";
 
     private PackageScanner() {}
 

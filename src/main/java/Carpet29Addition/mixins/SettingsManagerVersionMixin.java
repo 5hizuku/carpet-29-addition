@@ -29,6 +29,6 @@ public abstract class SettingsManagerVersionMixin
     private void carpet_29_addition$showModVersion(CommandSourceStack source, CallbackInfoReturnable<Integer> cir)
     {
         if ((Object)this != CarpetServer.settingsManager)return;//不用管报错
-        Messenger.m(source, "g Carpet 29 Addition version: " + ModVersion.get());
+        Messenger.m(source, "g Carpet 29 Addition version: " + ModVersion.getVersion());
     }
 }
