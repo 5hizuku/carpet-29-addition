@@ -19,11 +19,13 @@ import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static Carpet29Addition.Carpet29AdditionServer.MOD_ID;
+
 //注册客户端给服务端传投影选区角点的网络包
 //实现 ClientNetworkRegistrar 后由 ClientNetworkLoader 自动扫描注册，不用再往 fabric.mod.json 里加 client 入口
 public class SendPairPos implements ClientNetworkRegistrar
 {
-    private static final Logger LOGGER = LoggerFactory.getLogger("carpet-29-addition");
+    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     @Override
     public void registerClientReceivers()
     {

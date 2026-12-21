@@ -24,10 +24,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,13 +33,16 @@ import java.util.stream.Stream;
 
 public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
 {
+    public static final String MOD_ID = "carpet-29-addition";
+    public static final String MOD_FANCY_NAME = "Carpet 29 Addition";
+    public static final String BASE_CATEGORY = "29";
     //scarpet脚本和库文件的路径
-    private static final String SCRIPT_DIR = "assets/carpet-29-addition/scarpet/";
+    private static final String SCRIPT_DIR = "assets/" + MOD_ID + "/scarpet/";
     //扫描所有需要加载的scarpet脚本文件和库文件
     private static List<Module> scanModules()
     {
         List<Module> modules = new ArrayList<>();
-        ModContainer container = FabricLoader.getInstance().getModContainer("carpet-29-addition").orElseThrow();
+        ModContainer container = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow();
         for (Path root : container.getRootPaths())
         {
             Path dir = root.resolve(SCRIPT_DIR);
@@ -94,7 +95,7 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
         */
         CarpetServer.settingsManager.registerRuleObserver((source, changedRule, userInput) ->
         {
-            if(!changedRule.categories().contains("29")) return;//只关心本模组自己分类下的规则
+            if(!changedRule.categories().contains(BASE_CATEGORY)) return;//只关心本模组自己分类下的规则
             MinecraftServer server = CarpetServer.minecraft_server;
             if(server == null) return;//服务器还没起来
             for(ServerPlayer player : server.getPlayerList().getPlayers())
@@ -137,5 +138,18 @@ public class Carpet29AdditionServer implements CarpetExtension, ModInitializer
     public Map<String, String> canHasTranslations(String lang)//获取所有翻译
     {
         return Carpet29AdditionTranslation.getTranslationFromResourcePath(lang);
+    }
+    @Override
+    public String version()
+    {
+        return getVersion();
+    }
+
+    public static String getVersion()
+    {
+        return FabricLoader.getInstance()
+                .getModContainer(MOD_ID)
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
     }
 }
