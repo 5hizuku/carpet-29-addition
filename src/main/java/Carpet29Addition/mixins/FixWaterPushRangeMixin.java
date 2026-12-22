@@ -11,13 +11,6 @@ import static Carpet29Addition.RegistrationRules.fixWaterPushRange;
 @Mixin(Entity.class)
 public class FixWaterPushRangeMixin
 {
-    /*
-    @Inject(method = "getFluidInteractionBox", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getVehicle()Lnet/minecraft/world/entity/Entity;"))
-    private void fixWaterPushRange(CallbackInfoReturnable<AABB> cir)
-    {
-        if(!fixWaterPushRange)return;
-        AABB box = this.bb.deflate(0.0000001);
-    }*/
     @ModifyConstant(method = "getFluidInteractionBox", constant = @Constant(doubleValue = 0.001))
     private double fixWaterPushRange(double original)
     {
