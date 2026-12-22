@@ -18,6 +18,6 @@ public interface FixHopperAbsorbRangeMixin extends Container
     @ModifyReturnValue(method = "getSuckAabb",at = @At("RETURN"))
     default AABB fixAbsorbRange(AABB original)
     {
-        return fixHopperAbsorbRange ? Block.column(16.0F-8E-7, 11.0F, 32.0F).toAabbs().getFirst() : original;
+        return fixHopperAbsorbRange && original == Block.column(16.0F, 11.0F, 32.0F).toAabbs().getFirst() ? Block.column(16.0F-8E-7, 11.0F, 32.0F).toAabbs().getFirst() : original;
     }
 }
