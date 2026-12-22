@@ -1,6 +1,7 @@
 package Carpet29Addition.client.mixins;
 
 
+import Carpet29Addition.client.utils.DateHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.SplashManager;
 import net.minecraft.network.chat.Component;
@@ -12,13 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 //标题彩蛋
 @Mixin(SplashManager.class)
 public class SplashManagerMixin
 {
-    //这里只维护文案，颜色和 Component 在下面的方法里统一生成：
-    //加一条彩蛋 = 在这里加一行字符串，不用再抄一遍 Component.literal(...).withStyle(...)
     @Unique
     private static final List<String> CUSTOM_SPLASH_TEXTS = List.of
     (
@@ -131,7 +131,7 @@ public class SplashManagerMixin
             "先过中门，再谈未来",
             "别笑 你试也过不了第二关",
             "这收集有力气",
-            "煤炭素有黑金”之称，是可再生资源，收获来自煤矿石以及击杀凋灵骷髅获得13个",
+            "煤炭素有“黑金”之称，是可再生资源，收获来自煤矿石以及击杀凋灵骷髅获得13个",
             "蓝蓝路~",
             "生电还是太城市化了",
             "Ciallo～(∠・ω< )⌒★",
@@ -166,29 +166,33 @@ public class SplashManagerMixin
             "叮咚鸡",
             "一直烦，串不串"
     );
-
-    //在方法里现场生成，而不是再写一个 static final List<Component> 字段：
-    //mixin 的两个静态字段谁先初始化不好保证，分开写反而容易踩空指针
     @Unique
-    private static List<Component> customSplashes()
+    private static final Map<String, List<String>> CUSTOM_FESTIVAL_SPLASH_TEXTS = Map.ofEntries
+            (
+                    Map.entry("元旦",List.of("元旦快乐！","新年新气象")),
+                    Map.entry("春节",List.of("春节快乐！","恭喜发财，红包拿来")),
+                    Map.entry("清明",List.of("清明节安康！","踏青，吃清明果")),
+                    Map.entry("劳动",List.of("劳动节快乐！","劳动最光荣")),
+                    Map.entry("端午",List.of("端午节安康！","划龙舟，吃粽子")),
+                    Map.entry("中秋",List.of("中秋节快乐！","但愿人长久，千里共婵娟")),
+                    Map.entry("国庆",List.of("国庆快乐！","1949年10月1日，中华人民共和国成立了！"))
+            );
+    @Unique
+    private static List<Component> yellowSplashes(List<String> texts)
     {
-        return CUSTOM_SPLASH_TEXTS.stream()
+        return texts.stream()
                 //withStyle 返回 MutableComponent，这里显式声明成 Component，toList() 才会得到 List<Component>
                 .<Component>map(text -> Component.literal(text).withStyle(ChatFormatting.YELLOW))
                 .toList();
     }
 
-    @Inject(
-            method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/List;",
-            at = @At("RETURN"),
-            cancellable = true
-    )
+    @Inject(method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/List;", at = @At("RETURN"), cancellable = true)
     private void appendCustomSplashes(CallbackInfoReturnable<List<Component>> cir)
     {
         List<Component> original = cir.getReturnValue();
-        if (original == null) {return;}
         List<Component> merged = new ArrayList<>(original);
-        merged.addAll(customSplashes());
+        merged.addAll(yellowSplashes(CUSTOM_SPLASH_TEXTS));
+        merged.addAll(yellowSplashes(DateHelper.getFestivalSplashText(CUSTOM_FESTIVAL_SPLASH_TEXTS)));
         cir.setReturnValue(merged);
     }
 }
