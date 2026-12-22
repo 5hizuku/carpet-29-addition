@@ -1,6 +1,5 @@
 package Carpet29Addition.client.mixins;
 
-
 import Carpet29Addition.client.helpers.DateHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.SplashManager;
