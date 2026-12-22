@@ -1,7 +1,7 @@
 package Carpet29Addition.client.mixins;
 
 
-import Carpet29Addition.client.utils.DateHelper;
+import Carpet29Addition.client.helpers.DateHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.SplashManager;
 import net.minecraft.network.chat.Component;
@@ -180,10 +180,7 @@ public class SplashManagerMixin
     @Unique
     private static List<Component> yellowSplashes(List<String> texts)
     {
-        return texts.stream()
-                //withStyle 返回 MutableComponent，这里显式声明成 Component，toList() 才会得到 List<Component>
-                .<Component>map(text -> Component.literal(text).withStyle(ChatFormatting.YELLOW))
-                .toList();
+        return texts.stream().<Component>map(text -> Component.literal(text).withStyle(ChatFormatting.YELLOW)).toList();
     }
 
     @Inject(method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/List;", at = @At("RETURN"), cancellable = true)
