@@ -18,6 +18,8 @@ def modVer = property('mod_version')
 //   27.1 -> 27.x，28.1 -> 28.x     （以后加新版本自动归到对应 x.x 文件夹）
 //   1.21.11 -> 1.21.x              （1.21 ~ 1.21.11）
 def archiveFolderOf = { String version ->
+    // 认不出的名字返回 null -> 归入 all 文件夹
+    if (!(version ==~ /^\d+(\.\d+)*$/)) return null
     def parts = version.split('\\.')
     return parts[0] == '1' ? "${parts[0]}.${parts[1]}.x" : "${parts[0]}.x"
 }
@@ -28,28 +30,52 @@ tasks.register('packJars') {
         def outDir = file('build/collected')
         outDir.deleteDir()
         outDir.mkdirs()
+        // all 文件夹：存放所有版本的 jar（不分类，全部放一份）
+        def allName = 'all'
+        def allDir = new File(outDir, allName)
+        allDir.mkdirs()
         def packaged = []
         file('versions').listFiles().findAll { it.isDirectory() }.sort { it.name }.each { versionDir ->
             def libs = new File(versionDir, 'build/libs')
             if (libs.exists()) {
-                def folder = archiveFolderOf(versionDir.name)
+                def folder = archiveFolderOf(versionDir.name) ?: allName
                 def destDir = new File(outDir, folder)
                 libs.listFiles().findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') }.sort { it.name }.each { jar ->
+                    // 1) 放进按版本分类的文件夹（认不出归 all）
                     destDir.mkdirs()
                     copy {
                         from jar
                         into destDir
                     }
                     packaged << "${folder}/${jar.name}"
+                    // 2) 同时在 all 里放一份（已归入 all 的就不再重复拷）
+                    if (folder != allName) {
+                        copy {
+                            from jar
+                            into allDir
+                        }
+                    }
                     println "[packJars] ${folder}/${jar.name}"
                 }
             }
         }
-        // 打包所有 jar 为一个 zip（保留 1.21.x / 26.x / 27.x / 28.x 分文件夹结构）
+        // 根工程 build/libs 下的 jar（不属于任何 MC 版本）也放进 all
+        def rootLibs = file('build/libs')
+        if (rootLibs.exists()) {
+            rootLibs.listFiles().findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') }.sort { it.name }.each { jar ->
+                copy {
+                    from jar
+                    into allDir
+                }
+                println "[packJars] ${allName}/${jar.name}"
+            }
+        }
+        // 打包所有 jar 为一个 zip（保留 1.21.x / 26.x / 27.x / 28.x 分文件夹结构；
+        // all/ 只是目录里方便一次性取用的合集副本，不重复打进 zip）
         def zipName = "carpet-29-addition-${modVer}.zip"
         def zipFile = new File(outDir, zipName)
         ant.zip(destfile: zipFile) {
-            fileset(dir: outDir, includes: '**/*.jar')
+            fileset(dir: outDir, includes: '**/*.jar', excludes: "${allName}/**")
         }
         println "[packJars] 打包: ${zipName}"
         println "==> 已收集 ${packaged.size()} 个 jar + 1 个 zip 到 ${outDir.absolutePath}"
