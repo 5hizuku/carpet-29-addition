@@ -36,6 +36,5 @@
     "minecraft":"${minecraft_version}"
   },
   "accessWidener":"carpet-29-addition.accesswidener",
-  "accessWidenerVersion":"v1 official",
   "suggests":{"litematica":"*"}
 }
