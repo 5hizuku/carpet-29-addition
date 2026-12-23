@@ -7,10 +7,10 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -182,13 +182,12 @@ public class SplashManagerMixin
         return texts.stream().<Component>map(text -> Component.literal(text).withStyle(ChatFormatting.YELLOW)).toList();
     }
 
-    @Inject(method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/List;", at = @At("RETURN"), cancellable = true)
-    private void appendCustomSplashes(CallbackInfoReturnable<List<Component>> cir)
+    @ModifyArg(method = "apply(Ljava/util/List;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At(value = "INVOKE", target = "Ljava/util/List;copyOf(Ljava/util/Collection;)Ljava/util/List;"), index = 0)
+    private Collection<Component> appendCustomSplashes(Collection<Component> preparations)
     {
-        List<Component> original = cir.getReturnValue();
-        List<Component> merged = new ArrayList<>(original);
+        List<Component> merged = new ArrayList<>(preparations);
         merged.addAll(yellowSplashes(CUSTOM_SPLASH_TEXTS));
         merged.addAll(yellowSplashes(DateHelper.getFestivalSplashText(CUSTOM_FESTIVAL_SPLASH_TEXTS)));
-        cir.setReturnValue(merged);
+        return merged;
     }
 }
