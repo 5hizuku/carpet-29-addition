@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom-remap' version '1.19-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -130,22 +130,36 @@ repositories {
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     implementation "cn.6tail:lunar:1.7.9"
     include "cn.6tail:lunar:1.7.9"
-    // carpet：默认走 masa maven 的 carpet_version；
-    // 若该版本在 gradle.properties 里写了 carpet_modrinth_version，则改走 Modrinth Maven 的作者发布
-    // （坐标 maven.modrinth:carpet:<version_number>，如 26.4.1 = fabric-carpet-26.4.1+v261219）
-    def carpetModrinthVersion = project.findProperty("carpet_modrinth_version")
-    if (carpetModrinthVersion) {
-        implementation "maven.modrinth:carpet:${carpetModrinthVersion}"
-    } else {
-        implementation "carpet:fabric-carpet:${project.carpet_version}"
+    if (mcVer.startsWith("1.")) {
+        mappings loom.officialMojangMappings()          // 1.21.11 混淆，用官方 mojmap
+        compileOnly("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7") { transitive = false }
+        compileOnly("io.github.llamalad7:mixinextras-fabric:0.5.5") { transitive = false }
+        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+        modImplementation "carpet:fabric-carpet:${project.carpet_version}"
+        modCompileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
+        modCompileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
+    }
+    else
+    {
+        implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+        // carpet：默认走 masa maven 的 carpet_version；
+        // 若该版本在 gradle.properties 里写了 carpet_modrinth_version，则改走 Modrinth Maven 的作者发布
+        // （坐标 maven.modrinth:carpet:<version_number>，如 26.4.1 = fabric-carpet-26.4.1+v261219）
+        def carpetModrinthVersion = project.findProperty("carpet_modrinth_version")
+        if (carpetModrinthVersion) {
+            implementation "maven.modrinth:carpet:${carpetModrinthVersion}"
+        } else {
+            implementation "carpet:fabric-carpet:${project.carpet_version}"
+        }
+
+        compileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
+        compileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
     }
 
-    compileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
-    compileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
 }
 
 processResources {
