@@ -232,4 +232,8 @@ public class RegistrationRules
     //37.修复水流推动掉落物范围
     @Rule(categories = {"29", STORAGE_TECH, BUGFIX})
     public static boolean fixWaterPushRange = true;
+
+    //38.雪傀儡能使水结冰
+    @Rule(categories = {"29", FEATURE})
+    public static boolean snowGolemFreezeWater = false;
 }

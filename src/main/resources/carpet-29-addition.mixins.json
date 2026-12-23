@@ -19,6 +19,7 @@
     "NoTrialKeyConsumptionMixin",
     "PhantomIgnorePlayerMixin",
     "ShovelRightClickToDirtMixin",
+    "SnowGolemConvertWaterToIceMixin",
     "SnowGolemImmuneMeltingMixin",
     "SwitchBetweenLiveAndDeadCoralsMixin",
     "TntImmuneToOtherTntIgnitionMixin",
