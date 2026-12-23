@@ -32,9 +32,13 @@ import net.minecraft.world.level.block.Rotation;
 
 import static Carpet29Addition.RegistrationRules.litematicaPasteStackably;
 
+//? if >= 26.1{
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
-
+//? }else{
+/*import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+*///? }
 import static net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
 import static net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
 

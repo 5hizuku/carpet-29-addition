@@ -63,7 +63,15 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
                 sign.executeClickCommandsIfPresent(serverLevel, player, pos, slot);
             //?}else{
             /*boolean isFrontText = sign.isFacingFrontText(player);
-            if (this.canApplyToSign(sign.getText(isFrontText), itemStack, player) && this.tryApplyToSign(serverLevel, sign, isFrontText, itemStack, player))
+            if (this.canApplyToSign(sign.getText(isFrontText)
+                    //? if >= 26.1{
+                    , itemStack
+                    //? }
+                    , player) && this.tryApplyToSign(serverLevel, sign, isFrontText
+                    //? if >= 26.1{
+                    , itemStack
+                    //? }
+                    , player))
             {
                 sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
             *///?}
@@ -86,7 +94,8 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
         } else return false;
     }
     //?}else{
-    /*@Override
+    /*//? if >=26.1{
+    @Override
     public boolean tryApplyToSign(@NonNull Level level, @NonNull SignBlockEntity sign, boolean isFrontText, @NonNull ItemStack item, @NonNull Player player)
     {
         if (sign.updateText((text) -> text.setHasGlowingText(true), isFrontText))
@@ -95,5 +104,15 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
             return true;
         } else return false;
     }
+    //? }else{
+    /^@Override
+    public boolean tryApplyToSign(@NonNull Level level, @NonNull SignBlockEntity sign, boolean isFrontText, @NonNull Player player) {
+        if (sign.updateText((text) -> text.setHasGlowingText(true), isFrontText))
+        {
+            level.playSound(null, sign.getBlockPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            return true;
+        } else return false;
+    }
+    ^///? }
     *///?}
 }

@@ -27,7 +27,11 @@ public class VaultNoCooldownVaultServerDataMixin
     private void addToRewardedPlayers(Player player, CallbackInfo ci) {if (vaultNoCooldown) ci.cancel();}
 
     @Inject(method = "pauseStateUpdatingUntil", at = @At("HEAD"), cancellable = true)
-    private void noPause(@SuppressWarnings("NameDoesntMatchTargetClass") long resumesAt, CallbackInfo ci)
+    private void noPause(
+            //? if >=26.1{
+            @SuppressWarnings("NameDoesntMatchTargetClass")
+            //? }
+             long resumesAt, CallbackInfo ci)
     {
         if (vaultNoCooldown)
         {

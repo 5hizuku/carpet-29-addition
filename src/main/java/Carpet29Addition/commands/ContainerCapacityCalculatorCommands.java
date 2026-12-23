@@ -80,7 +80,11 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                                                 .then(argument("stack_size", integer())//堆叠数量
                                                            .suggests(
                                                                    //? if < 26.4{
+                                                                     //? if >=26.1{
                                                                    (_, suggestionsBuilder)
+                                                                           //?}else{
+                                                                     /*(ctx, suggestionsBuilder)
+                                                                           *///?}
                                                                     -> suggest(Arrays.stream(new String[]{"1", "16", "64"}), suggestionsBuilder)//只建议，验证得在execute中
                                                                     //?}else{
                                                                    /*suggestLiteral("1", "16", "64")
@@ -141,7 +145,11 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                                             .then(argument("stack_size", integer())//堆叠数量
                                                     .suggests(
                                                             //? if < 26.4{
+                                                            //? if >=26.1{
                                                             (_, suggestionsBuilder)
+                                                                    //?}else{
+                                                            /*(ctx, suggestionsBuilder)
+                                                                    *///?}
                                                             -> suggest(Arrays.stream(new String[]{"1", "16", "64"}), suggestionsBuilder)//只建议，验证得在execute中
                                                             //?}else{
                                                             /*suggestLiteral("1", "16", "64")

@@ -65,7 +65,11 @@ public class HopperCounterCalculateBoxLoaderCommands implements CommandRegistrar
                                 .requires(Requires.booleanRulesAndOps(() -> hopperCounterCalculateBoxLoader))
                                 .suggests(
                                         //? if < 26.4{
+                                        //? if >=26.1{
                                         (_, suggestionsBuilder)
+                                        //?}else{
+                                        /*(ctx, suggestionsBuilder)
+                                        *///?}
                                         -> suggest(Arrays.stream(new String[]{"12","6"}), suggestionsBuilder)//打包机倍速建议值
                                        //?}else{
                                         /*suggestLiteral("12","6")
@@ -88,7 +92,11 @@ public class HopperCounterCalculateBoxLoaderCommands implements CommandRegistrar
                                                     .requires(Requires.booleanRulesAndOps(() -> hopperCounterCalculateBoxLoader))// 需要规则和漏斗计数器启用（默认关闭）
                                                     .suggests(
                                                             //? if < 26.4{
+                                                            //? if >=26.1{
                                                             (_, suggestionsBuilder)
+                                                            //?}else{
+                                                            /*(ctx, suggestionsBuilder)
+                                                            *///?}
                                                             -> suggest(Arrays.stream(new String[]{"12","6"}), suggestionsBuilder)
                                                             //?}else{
                                                             /*suggestLiteral("12","6")

@@ -79,8 +79,13 @@ public class LitematicaSelectionArea implements NetworkRegistrar
     @Override
     public void registerPayloads()
     {
+        //? if >=26.1{
         PayloadTypeRegistry.serverboundPlay().register(POS_PAIR, PosPairPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(REQUEST_POS, RequestPosPayload.CODEC);
+        //?}else{
+        /*PayloadTypeRegistry.playC2S().register(POS_PAIR, PosPairPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(REQUEST_POS, RequestPosPayload.CODEC);
+        *///?}
     }
 
     //服务端接收器：客户端把投影选区的两个角点发回来后，交给指令类继续算容量

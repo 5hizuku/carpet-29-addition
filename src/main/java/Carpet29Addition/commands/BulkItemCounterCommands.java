@@ -30,12 +30,19 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
+
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+//? if >=26.1{
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ItemContainerContents;
+//?}
 import net.minecraft.world.level.Level;
-
+//? if <26.1{
+/*import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import static Carpet29Addition.helpers.ContainerCounterHelper.getContainerFromBoxItem;
+*///? }
 import java.util.*;
 
 import static Carpet29Addition.RegistrationRules.bulkItemCounter;
@@ -270,7 +277,20 @@ public class BulkItemCounterCommands implements CommandRegistrar
     public static void countItemInBoxItem(ItemStack stack, Object2LongMap<Item> counter)
     {
         if(!stack.is(ItemTags.SHULKER_BOXES)) {return;}
-        //直接读 CONTAINER 组件并遍历非空槽位：不再 new SimpleContainer、不再整份拷贝
+        //? if <26.1{
+        /*//是盒子就把盒子内的物品数量和物品种类加到counter里
+        SimpleContainer box = getContainerFromBoxItem(stack);//先把盒子的物品都“复制”到一个抽象的容器里
+        for(int i = 0; i< ShulkerBoxBlockEntity.CONTAINER_SIZE; i++)//遍历所有槽位，累加里面的物品种类和数量
+        {
+            ItemStack slot = box.getItem(i);
+            if(slot.isEmpty()) continue;//1.先判断槽位是否为空，为空则遍历下个槽位
+            //不为空
+            Item item = slot.getItem();//获取物品类型
+            //给对应物品累加数量，依旧照搬地毯的漏斗计数器添加物品的写法，yysy这个写法确实nb
+            counter.put(item, counter.getLong(item) + slot.getCount());
+        }
+        *///?}else{
+        //直接读CONTAINER组件并遍历非空槽位：不再new SimpleContainer、不再整份拷贝
         ItemContainerContents contents = getBoxContents(stack);
         for (ItemStackTemplate template : contents.nonEmptyItems())
         {
@@ -278,6 +298,7 @@ public class BulkItemCounterCommands implements CommandRegistrar
             //给对应物品累加数量，依旧照搬地毯的漏斗计数器添加物品的写法
             counter.put(item, counter.getLong(item) + template.count());
         }
+        //?}
     }
     public static void countItemInContainer(Container container, boolean shulker, Object2LongMap<Item> counter)
     {

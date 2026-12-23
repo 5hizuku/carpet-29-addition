@@ -79,7 +79,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.mode = 1;//黑名单
             this.level = level;
             this.pos = pos;
-            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item().value());
+            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item
+                    //? if>=26.1{
+                    ()
+                    //?}
+                    .value());
             this.startTick = startTick;
             this.offset = (int)(startTick / this.cycle) * this.cycle - (int)startTick;
         }
@@ -89,7 +93,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.mode = 2;//白名单
             this.level = level;
             this.pos = pos;
-            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item().value());
+            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item
+                    //? if>=26.1{
+                    ()
+                     //?}
+                    .value());
             this.startTick = startTick;
             this.offset = (int)(startTick / this.cycle) * this.cycle - (int)startTick;
         }
@@ -99,7 +107,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.mode = 3;//大于
             this.level = level;
             this.pos = pos;
-            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item().value());
+            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item
+                    //? if>=26.1{
+                    ()
+                     //?}
+                    .value());
             this.startTick = startTick;
             this.offset = (int)(startTick / this.cycle) * this.cycle - (int)startTick;
             this.capacity = capacity;
@@ -110,7 +122,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.mode = 4;//小于
             this.level = level;
             this.pos = pos;
-            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item().value());
+            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item
+                    //? if>=26.1{
+                    ()
+                     //?}
+                    .value());
             this.startTick = startTick;
             this.offset = (int)(startTick / this.cycle) * this.cycle - (int)startTick;
             this.capacity = capacity;
@@ -121,7 +137,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.mode = 5;//等于
             this.level = level;
             this.pos = pos;
-            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item().value());
+            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item
+                    //? if>=26.1{
+                    ()
+                     //?}
+                    .value());
             this.startTick = startTick;
             this.offset = (int)(startTick / this.cycle) * this.cycle - (int)startTick;
             this.capacity = capacity;
@@ -132,7 +152,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
             this.mode = 6;//不等于
             this.level = level;
             this.pos = pos;
-            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item().value());
+            this.itemId = BuiltInRegistries.ITEM.getKey(itemId.item
+                    //? if>=26.1{
+                    ()
+                     //?}
+                    .value());
             this.startTick = startTick;
             this.offset = (int)((startTick / this.cycle) * this.cycle - startTick);
             this.capacity = capacity;
@@ -382,7 +406,13 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         runningAlarm.put(playerUUDI, alarm);
         source.sendSuccess(() ->
         {
-            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已设置黑名单物品[" + itemId.createItemStack(1).getHoverName().getString() + "]！");}
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已设置黑名单物品[" +
+                    //? if<26.1{
+                    /*itemId.createItemStack(1,false)
+                            *///?}else{
+                            itemId.createItemStack(1)
+                             //?}
+                            .getHoverName().getString() + "]！");}
             catch(CommandSyntaxException e){throw new RuntimeException(e);}
         }, false);
         return 1;
@@ -397,7 +427,13 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         runningAlarm.put(playerUUDI, alarm);
         source.sendSuccess(() ->
         {
-            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已设置白名单物品[" + itemId.createItemStack(1).getHoverName().getString() + "]！");}
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已设置白名单物品[" +
+                    //? if<26.1{
+                    /*itemId.createItemStack(1,false)
+                     *///?}else{
+                    itemId.createItemStack(1)
+                            //?}
+                            .getHoverName().getString() + "]！");}
             catch(CommandSyntaxException e){throw new RuntimeException(e);}
         }, false);
         return 1;
@@ -412,7 +448,13 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         runningAlarm.put(playerUUDI, alarm);
         source.sendSuccess(() ->
         {
-            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量不得大于" + capacity + "！");}
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" +
+                    //? if<26.1{
+                    /*itemId.createItemStack(1,false)
+                            *///?}else{
+                            itemId.createItemStack(1)
+                             //?}
+                            .getHoverName().getString() + "]的数量不得大于" + capacity + "！");}
             catch(CommandSyntaxException e){throw new RuntimeException(e);}
         }, false);
         return 1;
@@ -427,7 +469,13 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         runningAlarm.put(playerUUDI, alarm);
         source.sendSuccess(() ->
         {
-            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量不得小于" + capacity + "！");}
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" +
+                    //? if<26.1{
+                    /*itemId.createItemStack(1,false)
+                            *///?}else{
+                            itemId.createItemStack(1)
+                             //?}
+                            .getHoverName().getString() + "]的数量不得小于" + capacity + "！");}
             catch(CommandSyntaxException e){throw new RuntimeException(e);}
         }, false);
         return 1;
@@ -442,7 +490,13 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         runningAlarm.put(playerUUDI, alarm);
         source.sendSuccess(() ->
         {
-            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量必须等于" + capacity + "！");}
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" +
+                    //? if<26.1{
+                    /*itemId.createItemStack(1,false)
+                            *///?}else{
+                            itemId.createItemStack(1)
+                             //?}
+                            .getHoverName().getString() + "]的数量必须等于" + capacity + "！");}
             catch(CommandSyntaxException e){throw new RuntimeException(e);}
         }, false);
         return 1;
@@ -457,7 +511,13 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         runningAlarm.put(playerUUDI, alarm);
         source.sendSuccess(() ->
         {
-            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" + itemId.createItemStack(1).getHoverName().getString() + "]的数量不得等于" + capacity + "！");}
+            try{return Messenger.c("c 位于[" + pos.getX() + "," + pos.getY() + "," + pos.getZ() + "]的容器已限制物品[" +
+                    //? if<26.1{
+                    /*itemId.createItemStack(1,false)
+                    *///?}else{
+                    itemId.createItemStack(1)
+                    //?}
+                            .getHoverName().getString() + "]的数量不得等于" + capacity + "！");}
             catch(CommandSyntaxException e){throw new RuntimeException(e);}
         }, false);
         return 1;

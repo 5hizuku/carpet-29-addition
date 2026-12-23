@@ -10,7 +10,9 @@ import carpet.helpers.HopperCounter;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
+//? if >=26.1{
 import net.minecraft.world.item.ItemStackTemplate;
+//?}
 import net.minecraft.world.item.component.ItemContainerContents;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,6 +47,23 @@ public class HopperCounterParseBoxTypeMixin implements HopperCounterParseBoxType
         else boxType[2] += stack.getCount();
 
         //纯盒 / 杂盒：以第一个非空槽位为基准，比较后面每个非空槽位的“物品 + 组件”
+        //? if <26.1{
+        /*ItemStack key = null;
+        boolean pure = true;
+        for (ItemStack slot : contents.nonEmptyItems())
+        {
+            if (key == null)//第一个非空槽位
+            {
+                key = slot;
+                continue;
+            }
+            if (!isSameItemAndComponents(key, slot))//有任意一个不同就是杂盒
+            {
+                pure = false;
+                break;
+            }
+        }
+        *///?}else{
         ItemStackTemplate key = null;
         boolean pure = true;
         for (ItemStackTemplate slot : contents.nonEmptyItems())
@@ -60,6 +79,7 @@ public class HopperCounterParseBoxTypeMixin implements HopperCounterParseBoxType
                 break;
             }
         }
+        //?}
         if (key != null)//空盒不算纯盒（key 从未被赋值）
         {
             if (pure) boxType[4] += stack.getCount();
