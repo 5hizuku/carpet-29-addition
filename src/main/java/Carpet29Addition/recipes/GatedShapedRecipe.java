@@ -1,6 +1,6 @@
 package Carpet29Addition.recipes;
 //这个import要留着别删
-
+import Carpet29Addition.RegistrationRules;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -13,8 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 //?}
 import net.minecraft.world.item.crafting.*;
-//? if >=26.1{
-//?}
 import net.minecraft.world.level.Level;
 
 import org.jspecify.annotations.NonNull;
