@@ -8,6 +8,7 @@ import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import static Carpet29Addition.RegistrationRules.snowGolemFreezeWater;
 
 @Mixin(SnowGolem.class)
-public abstract class SnowGolemConvertWaterToIceMixin extends AbstractGolem
+public abstract class SnowGolemFreezeWaterMixin extends AbstractGolem
 {
-    protected SnowGolemConvertWaterToIceMixin(EntityType<? extends AbstractGolem> type, Level level){super(type, level);}
+    protected SnowGolemFreezeWaterMixin(EntityType<? extends AbstractGolem> type, Level level){super(type, level);}
     @Inject(method ="aiStep",at = @At(value = "INVOKE", target = "net/minecraft/core/BlockPos.<init>(III)V"))
     private void WaterToIce(CallbackInfo ci, @Local(name = "xx") int x, @Local(name = "yy") int y, @Local(name = "zz") int z)
     {
