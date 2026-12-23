@@ -13,35 +13,46 @@ stonecutter.parameters {
 
 def modVer = property('mod_version')
 
+// 把 MC 版本号映射到归档文件夹名：
+//   26.1 / 26.3 / 26.4.1 -> 26.x   （26.1 及以上全系列）
+//   27.1 -> 27.x，28.1 -> 28.x     （以后加新版本自动归到对应 x.x 文件夹）
+//   1.21.11 -> 1.21.x              （1.21 ~ 1.21.11）
+def archiveFolderOf = { String version ->
+    def parts = version.split('\\.')
+    return parts[0] == '1' ? "${parts[0]}.${parts[1]}.x" : "${parts[0]}.x"
+}
+
 // 只收集打包（不触发构建）—— 需先手动构建各版本 jar
 tasks.register('packJars') {
     doLast {
         def outDir = file('build/collected')
         outDir.deleteDir()
         outDir.mkdirs()
-        file('versions').listFiles().findAll { it.isDirectory() }.sort().each { versionDir ->
+        def packaged = []
+        file('versions').listFiles().findAll { it.isDirectory() }.sort { it.name }.each { versionDir ->
             def libs = new File(versionDir, 'build/libs')
             if (libs.exists()) {
-                libs.listFiles().findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') }.each { jar ->
+                def folder = archiveFolderOf(versionDir.name)
+                def destDir = new File(outDir, folder)
+                libs.listFiles().findAll { it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') }.sort { it.name }.each { jar ->
+                    destDir.mkdirs()
                     copy {
                         from jar
-                        into outDir
+                        into destDir
                     }
-                    println "[packJars] ${jar.name}"
+                    packaged << "${folder}/${jar.name}"
+                    println "[packJars] ${folder}/${jar.name}"
                 }
             }
         }
-        // 打包所有 jar 为一个 zip
-        def zipName = "carpet-29-addition-${modVer}+26.x.zip"
+        // 打包所有 jar 为一个 zip（保留 1.21.x / 26.x / 27.x / 28.x 分文件夹结构）
+        def zipName = "carpet-29-addition-${modVer}.zip"
         def zipFile = new File(outDir, zipName)
         ant.zip(destfile: zipFile) {
-            outDir.listFiles().findAll { it.name.endsWith('.jar') }.each { jar ->
-                ant.fileset(file: jar)
-            }
+            fileset(dir: outDir, includes: '**/*.jar')
         }
-        def jarCount = outDir.listFiles().findAll { it.name.endsWith('.jar') }.size()
         println "[packJars] 打包: ${zipName}"
-        println "==> 已收集 ${jarCount} 个 jar + 1 个 zip 到 ${outDir.absolutePath}"
+        println "==> 已收集 ${packaged.size()} 个 jar + 1 个 zip 到 ${outDir.absolutePath}"
     }
 }
 
