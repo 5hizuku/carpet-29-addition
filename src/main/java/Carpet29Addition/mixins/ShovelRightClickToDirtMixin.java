@@ -11,6 +11,7 @@ import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
@@ -24,21 +25,16 @@ import net.minecraft.core.Holder;
 import java.util.List;
 //?}
 //? if < 26.3{
-/*import net.minecraft.world.item.ShovelItem;
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.world.item.ShovelItem;
 *///?}
-
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
 
 import static Carpet29Addition.RegistrationRules.shovelRightClickToDirt;
 
@@ -77,12 +73,7 @@ public class ShovelRightClickToDirtMixin
         return carpet29Addition$dirtPathTransformer;
     }
     //判断触发条件，也就是玩家拿着铲子对着右键
-    @Inject
-            (
-                    method = "transformBlock",
-                    at = @At("HEAD"),
-                    cancellable = true
-            )
+    @Inject(method = "transformBlock", at = @At("HEAD"), cancellable = true)
     private void carpet29Addition$shovelDirtPathToDirt(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir)
     {
         if (!shovelRightClickToDirt) {return;}//检测规则启动
@@ -103,12 +94,11 @@ public class ShovelRightClickToDirtMixin
 /*@Mixin(ShovelItem.class)
 public class ShovelRightClickToDirtMixin
 {
-    @Shadow @Final protected static Map<Block, BlockState> FLATTENABLES;
-    @Inject(method = "<clinit>", at = @At("TAIL"))
-    private static void addCustomFlattenable(CallbackInfo ci)
+    @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+    private Object carpet29Addition$dirtPathToDirt(Map<Block, BlockState> map, Object key, Operation<Object> original)
     {
-        if (!shovelRightClickToDirt) {return;}
-        FLATTENABLES.put(Blocks.DIRT_PATH, Blocks.DIRT.defaultBlockState());
+        if(shovelRightClickToDirt && key == Blocks.DIRT_PATH)return Blocks.DIRT.defaultBlockState();
+        return original.call(map, key);
     }
 }
 *///?}
