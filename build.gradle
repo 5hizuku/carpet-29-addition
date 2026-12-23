@@ -233,7 +233,7 @@ tasks.matching { it.name == "jar" || it.name == "sourcesJar" }.configureEach {
     dependsOn "syncIdeResources"
 }
 
-def targetJavaVersion = 25
+def targetJavaVersion = mcVer.startsWith("1.") ? 21 : 25
 tasks.withType(JavaCompile).configureEach
 {
     // ensure that the encoding is set to UTF-8, no matter what the system default is
