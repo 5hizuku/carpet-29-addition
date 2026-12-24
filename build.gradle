@@ -102,6 +102,7 @@ repositories {
     maven {url = 'https://maven.fabricmc.net/'}
     maven {url = 'https://maven.aliyun.com/repository/central'}
     maven { url = "https://masa.dy.fi/maven" } // carpet 发布仓库（以官方模板为准）
+    maven { url = "https://api.modrinth.com/maven" } // Modrinth Maven（作者发布版本，可用 carpet_modrinth_version 指定）
     exclusiveContent {
         forRepository {
             maven { // conditional-mixin-fabric required by Litematica
@@ -138,7 +139,12 @@ dependencies {
         compileOnly("io.github.llamalad7:mixinextras-fabric:0.5.5") { transitive = false }
         modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-        modImplementation "carpet:fabric-carpet:${project.carpet_version}"
+        def carpetModrinthVersion = project.findProperty("carpet_modrinth_version")
+        if (carpetModrinthVersion) {
+            modImplementation "maven.modrinth:carpet:${carpetModrinthVersion}"
+        } else {
+            modImplementation "carpet:fabric-carpet:${project.carpet_version}"
+        }
         modCompileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
         modCompileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
     }
